@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 from pydantic import BaseModel
+import datetime
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -46,10 +47,10 @@ def apply_filters(items: list, warehouse: Optional[str] = None, category: Option
 
     return filtered
 
-# CORS middleware
+# CORS middleware - restrict to localhost for development
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -304,6 +305,55 @@ def get_monthly_trends():
     result.sort(key=lambda x: x['month'])
     return result
 
+# In-memory storage for purchase orders (Restocking feature)
+purchase_orders_store = []
+
+@app.get("/api/test-endpoint")
+def test_endpoint():
+    """Test endpoint to verify new routes work"""
+    return {"message": "Test endpoint working", "routes_count": len(app.routes)}
+
+@app.post("/api/purchase-orders", response_model=PurchaseOrder)
+def create_purchase_order(request: CreatePurchaseOrderRequest):
+    """Create a new purchase order for restocking"""
+    # Generate ID for the purchase order
+    po_id = f"PO-{len(purchase_orders_store) + 1:04d}"
+
+    # Create PurchaseOrder object with generated ID
+    purchase_order = PurchaseOrder(
+        id=po_id,
+        backlog_item_id=request.backlog_item_id,
+        supplier_name=request.supplier_name,
+        quantity=request.quantity,
+        unit_cost=request.unit_cost,
+        expected_delivery_date=request.expected_delivery_date,
+        status="Submitted",
+        created_date=datetime.datetime.now().isoformat(),
+        notes=request.notes
+    )
+
+    # Store in memory
+    purchase_orders_store.append(purchase_order.dict())
+
+    return purchase_order
+
+@app.get("/api/purchase-orders", response_model=List[PurchaseOrder])
+def get_all_purchase_orders():
+    """Get all purchase orders"""
+    return [PurchaseOrder(**po) for po in purchase_orders_store]
+
+@app.get("/api/purchase-orders/{backlog_item_id}", response_model=PurchaseOrder)
+def get_purchase_order_by_backlog_item(backlog_item_id: str):
+    """Get purchase order for a specific backlog item"""
+    for po in purchase_orders_store:
+        if po['backlog_item_id'] == backlog_item_id:
+            return PurchaseOrder(**po)
+
+    raise HTTPException(
+        status_code=404,
+        detail=f"Purchase order for backlog item {backlog_item_id} not found"
+    )
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8001)
+    uvicorn.run(app, host="0.0.0.0", port=8002)

@@ -27,7 +27,7 @@ Use the Task tool with these specialized subagents for appropriate tasks:
 
 ## Stack
 - **Frontend**: Vue 3 + Composition API + Vite (port 3000)
-- **Backend**: Python FastAPI (port 8001)
+- **Backend**: Python FastAPI (port 8002)
 - **Data**: JSON files in `server/data/` loaded via `server/mock_data.py`
 
 ## Quick Start
@@ -74,3 +74,6 @@ npm install && npm run dev
 - Status: green/blue/yellow/red
 - Charts: Custom SVG, CSS Grid for layouts
 - No emojis in UI
+
+## Code Style
+- **Always document non-obvious logic changes with comments** — explain the WHY for complex implementations, workarounds, or unusual patterns. The code shows WHAT it does; comments explain WHY.
