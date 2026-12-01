@@ -5,6 +5,42 @@
       <p>{{ t('orders.description') }}</p>
     </div>
 
+    <!-- Submitted Restocking Orders -->
+    <div v-if="restockingOrders.length > 0" class="card restocking-card">
+      <div class="card-header">
+        <h3 class="card-title">Submitted Restocking Orders</h3>
+        <span class="badge info">{{ restockingOrders.length }} order{{ restockingOrders.length !== 1 ? 's' : '' }}</span>
+      </div>
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th class="col-order-number">Order #</th>
+            <th class="col-items">Items</th>
+            <th class="col-status">Status</th>
+            <th class="col-date">Order Date</th>
+            <th class="col-date">Expected Delivery</th>
+            <th class="col-lead">Lead Time</th>
+            <th class="col-value">Total Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="order in restockingOrders" :key="order.id">
+            <td class="col-order-number"><strong>{{ order.order_number }}</strong></td>
+            <td class="col-items">{{ order.items.length }} item{{ order.items.length !== 1 ? 's' : '' }}</td>
+            <td class="col-status">
+              <span class="badge warning">{{ order.status }}</span>
+            </td>
+            <td class="col-date">{{ formatDate(order.order_date) }}</td>
+            <td class="col-date">{{ formatDate(order.expected_delivery) }}</td>
+            <td class="col-lead">
+              <span class="badge info">{{ order.lead_time_days }} days</span>
+            </td>
+            <td class="col-value"><strong>${{ order.total_cost.toLocaleString() }}</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
@@ -95,6 +131,7 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    const restockingOrders = ref([])
 
     // Use shared filters
     const {
@@ -153,13 +190,25 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    const loadRestockingOrders = async () => {
+      try {
+        restockingOrders.value = await api.getRestockingOrders()
+      } catch (err) {
+        // Non-critical — restocking orders section simply stays hidden
+      }
+    }
+
+    onMounted(() => {
+      loadOrders()
+      loadRestockingOrders()
+    })
 
     return {
       t,
       loading,
       error,
       orders,
+      restockingOrders,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
@@ -172,6 +221,20 @@ export default {
 </script>
 
 <style scoped>
+.restocking-card { margin-bottom: 1.5rem; }
+
+.col-lead { width: 100px; text-align: center; }
+
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.badge.info    { background: var(--info-bg); color: var(--info); }
+.badge.warning { background: var(--warning-bg); color: var(--warning); }
+
 /* Fixed table layout to prevent column shifting */
 .orders-table {
   table-layout: fixed;
@@ -210,7 +273,7 @@ export default {
 
 .items-summary {
   cursor: pointer;
-  color: #3b82f6;
+  color: var(--brand-light);
   font-weight: 500;
   list-style: none;
   user-select: none;
@@ -234,7 +297,7 @@ export default {
 }
 
 .items-summary:hover {
-  color: #2563eb;
+  color: var(--brand);
   text-decoration: underline;
 }
 
@@ -244,8 +307,8 @@ export default {
   top: 100%;
   left: 0;
   margin-top: 0.5rem;
-  background: white;
-  border: 1px solid #e2e8f0;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   padding: 0.75rem;
@@ -259,7 +322,7 @@ export default {
   flex-direction: column;
   gap: 0.25rem;
   padding: 0.5rem;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--bg);
 }
 
 .item-entry:last-child {
@@ -269,11 +332,11 @@ export default {
 .item-name {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .item-meta {
   font-size: 0.813rem;
-  color: #64748b;
+  color: var(--text-secondary);
 }
 </style>

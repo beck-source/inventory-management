@@ -2,7 +2,33 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 from pydantic import BaseModel
+from datetime import datetime, timedelta
+import uuid
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
+
+# In-memory store for restocking orders (not persisted to JSON)
+restocking_orders = []
+
+# Delivery lead time in days for each warehouse. This is the single place to change lead times.
+# An order's lead time is the slowest (largest) value among the warehouses it includes.
+WAREHOUSE_LEAD_TIME_DAYS = {
+    'San Francisco': 14,
+    'London': 14,
+    'Tokyo': 14,
+}
+DEFAULT_LEAD_TIME_DAYS = 14
+
+# Unit costs for demand forecast items that don't exist in inventory
+FORECAST_UNIT_COSTS = {
+    'WDG-001': 45.00,
+    'BRG-102': 28.00,
+    'GSK-203': 8.50,
+    'MTR-304': 650.00,
+    'FLT-405': 12.00,
+    'VLV-506': 85.00,
+    'SNR-420': 89.50,
+    'CTL-330': 35.00,
+}
 
 app = FastAPI(title="Factory Inventory Management System")
 
@@ -303,6 +329,107 @@ def get_monthly_trends():
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
     return result
+
+class RestockingRecommendation(BaseModel):
+    sku: str
+    name: str
+    warehouse: str
+    qty_needed: int
+    unit_cost: float
+    total_cost: float
+    trend: str
+    current_demand: int
+    forecasted_demand: int
+    lead_time_days: int
+
+class RestockingOrderItem(BaseModel):
+    sku: str
+    name: str
+    warehouse: str
+    qty_needed: int
+    unit_cost: float
+    total_cost: float
+
+class CreateRestockingOrderRequest(BaseModel):
+    items: List[RestockingOrderItem]
+    total_cost: float
+
+class RestockingOrder(BaseModel):
+    id: str
+    order_number: str
+    items: List[RestockingOrderItem]
+    total_cost: float
+    status: str
+    order_date: str
+    expected_delivery: str
+    lead_time_days: int
+
+@app.get("/api/restocking/recommendations", response_model=List[RestockingRecommendation])
+def get_restocking_recommendations():
+    """Return demand forecast items enriched with inventory cost data, sorted by trend priority."""
+    inv_by_sku = {item['sku']: item for item in inventory_items}
+    trend_order = {'increasing': 0, 'stable': 1, 'decreasing': 2}
+
+    recommendations = []
+    for forecast in demand_forecasts:
+        sku = forecast['item_sku']
+        inv_item = inv_by_sku.get(sku)
+
+        if inv_item:
+            qty_needed = max(inv_item['reorder_point'] - inv_item['quantity_on_hand'],
+                             forecast['forecasted_demand'])
+            unit_cost = inv_item['unit_cost']
+            warehouse = inv_item['warehouse']
+        else:
+            qty_needed = forecast['forecasted_demand']
+            unit_cost = FORECAST_UNIT_COSTS.get(sku, 25.00)
+            warehouse = 'San Francisco'
+
+        recommendations.append({
+            'sku': sku,
+            'name': forecast['item_name'],
+            'warehouse': warehouse,
+            'qty_needed': qty_needed,
+            'unit_cost': unit_cost,
+            'total_cost': round(qty_needed * unit_cost, 2),
+            'trend': forecast['trend'],
+            'current_demand': forecast['current_demand'],
+            'forecasted_demand': forecast['forecasted_demand'],
+            'lead_time_days': WAREHOUSE_LEAD_TIME_DAYS.get(warehouse, DEFAULT_LEAD_TIME_DAYS),
+        })
+
+    recommendations.sort(key=lambda x: trend_order.get(x['trend'], 1))
+    return recommendations
+
+@app.post("/api/restocking/orders", response_model=RestockingOrder)
+def create_restocking_order(request: CreateRestockingOrderRequest):
+    """Submit a restocking order. Lead time is the slowest warehouse in the order (see WAREHOUSE_LEAD_TIME_DAYS)."""
+    order_date = datetime.now()
+    # The order arrives only when every warehouse in it has delivered, so use the largest lead time.
+    lead_time_days = max(
+        (WAREHOUSE_LEAD_TIME_DAYS.get(item.warehouse, DEFAULT_LEAD_TIME_DAYS) for item in request.items),
+        default=DEFAULT_LEAD_TIME_DAYS,
+    )
+    expected_delivery = order_date + timedelta(days=lead_time_days)
+    order_number = f"RST-{order_date.year}-{str(len(restocking_orders) + 1).zfill(4)}"
+
+    new_order = {
+        'id': str(uuid.uuid4()),
+        'order_number': order_number,
+        'items': [item.model_dump() for item in request.items],
+        'total_cost': request.total_cost,
+        'status': 'Processing',
+        'order_date': order_date.isoformat(),
+        'expected_delivery': expected_delivery.isoformat(),
+        'lead_time_days': lead_time_days,
+    }
+    restocking_orders.append(new_order)
+    return new_order
+
+@app.get("/api/restocking/orders", response_model=List[RestockingOrder])
+def get_restocking_orders():
+    """Return all submitted restocking orders."""
+    return restocking_orders
 
 if __name__ == "__main__":
     import uvicorn
