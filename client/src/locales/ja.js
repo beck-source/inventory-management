@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -112,6 +113,7 @@ export default {
     onTimeDelivery: '定時配達',
     itemsCount: '{count}件',
     quantity: '数量',
+    submittedOrders: '発注済み注文',
     table: {
       orderNumber: '注文番号',
       orderId: '注文ID',
@@ -125,7 +127,9 @@ export default {
       totalValue: '合計金額',
       status: 'ステータス',
       expectedDelivery: '予定配達日',
-      actualDelivery: '実際の配達日'
+      actualDelivery: '実際の配達日',
+      leadTime: 'リードタイム',
+      days: '日'
     }
   },
 
@@ -185,6 +189,36 @@ export default {
       change: '変化',
       trend: 'トレンド',
       period: '期間'
+    }
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '需要に基づく補充発注の推奨を確認し、新しい注文を作成します。ここで注文を作成しても在庫や予測の数値は変わりません - 新しい注文が作成されるだけです。',
+    budgetLabel: '予算',
+    selected: '{count}件選択中',
+    selectedCost: '選択済みコスト',
+    candidates: '候補品目',
+    placeOrder: '注文する',
+    placingOrder: '注文処理中...',
+    orderSuccess: '注文{orderNumber}が正常に作成されました。',
+    viewInOrders: '注文一覧で見る',
+    noRecommendations: '選択したフィルターに該当する補充発注の推奨はありません',
+    overBudgetWarning: '選択した品目が予算を超えています。品目を減らすか予算を増やしてください。',
+    noItemsWarning: '注文するには少なくとも1つの品目を選択してください。',
+    table: {
+      sku: 'SKU',
+      itemName: '品目名',
+      category: 'カテゴリ',
+      warehouse: '倉庫',
+      currentDemand: '現在の需要',
+      forecastedDemand: '予測需要',
+      demandGap: '需要ギャップ',
+      unitCost: '単価',
+      quantity: '数量',
+      cost: 'コスト',
+      select: '選択'
     }
   },
 
