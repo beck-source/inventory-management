@@ -180,7 +180,7 @@
                   <th>{{ t('dashboard.inventoryShortages.shortage') }}</th>
                   <th>{{ t('dashboard.inventoryShortages.daysDelayed') }}</th>
                   <th>{{ t('dashboard.inventoryShortages.priority') }}</th>
-                  <th>Actions</th>
+                  <th>{{ t('dashboard.inventoryShortages.actions') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -210,18 +210,18 @@
                   </td>
                   <td>
                     <button
-                      v-if="!item.purchase_order_id"
+                      v-if="!item.has_purchase_order"
                       @click.stop="openPOModal(item)"
                       class="po-button create"
                     >
-                      Create PO
+                      {{ t('dashboard.inventoryShortages.createPO') }}
                     </button>
                     <button
                       v-else
                       @click.stop="viewPO(item)"
                       class="po-button view"
                     >
-                      View PO
+                      {{ t('dashboard.inventoryShortages.viewPO') }}
                     </button>
                   </td>
                 </tr>
@@ -290,8 +290,10 @@
       :is-open="showPOModal"
       :backlog-item="selectedBacklogForPO"
       :mode="poModalMode"
+      :unit-cost="selectedItemUnitCost"
       @close="showPOModal = false"
       @po-created="handlePOCreated"
+      @po-exists="handlePOExists"
     />
   </div>
 </template>
@@ -304,12 +306,14 @@ import { useI18n } from '../composables/useI18n'
 import { formatCurrency } from '../utils/currency'
 import ProductDetailModal from '../components/ProductDetailModal.vue'
 import BacklogDetailModal from '../components/BacklogDetailModal.vue'
+import PurchaseOrderModal from '../components/PurchaseOrderModal.vue'
 
 export default {
   name: 'Dashboard',
   components: {
     ProductDetailModal,
     BacklogDetailModal,
+    PurchaseOrderModal,
   },
   setup() {
     const { t, currentCurrency, translateProductName, translateWarehouse } = useI18n()
@@ -663,14 +667,31 @@ export default {
     }
 
     const handlePOCreated = (poData) => {
-      // Update the backlog item with the new PO ID
+      // Flag the backlog item so the button switches to "View PO"
       const item = allBacklogItems.value.find(b => b.id === poData.backlog_item_id)
       if (item) {
-        item.purchase_order_id = poData.id
-        item.purchase_order = poData
+        item.has_purchase_order = true
       }
       showPOModal.value = false
     }
+
+    // Create hit 409: a PO already exists (e.g. made in another tab), so this
+    // row's flag was stale. Mark it and show the existing PO instead.
+    const handlePOExists = (backlogItemId) => {
+      const item = allBacklogItems.value.find(b => b.id === backlogItemId)
+      if (item) {
+        item.has_purchase_order = true
+      }
+      poModalMode.value = 'view'
+    }
+
+    // Default unit cost for the PO modal, taken from the matching inventory item
+    const selectedItemUnitCost = computed(() => {
+      const sku = selectedBacklogForPO.value?.item_sku
+      if (!sku) return null
+      const invItem = inventoryItems.value.find(i => i.sku === sku)
+      return invItem && invItem.unit_cost != null ? invItem.unit_cost : null
+    })
 
     // Watch for filter changes and reload data
     watch([selectedPeriod, selectedLocation, selectedCategory, selectedStatus], () => {
@@ -718,9 +739,11 @@ export default {
       showPOModal,
       selectedBacklogForPO,
       poModalMode,
+      selectedItemUnitCost,
       openPOModal,
       viewPO,
-      handlePOCreated
+      handlePOCreated,
+      handlePOExists
     }
   }
 }
@@ -988,7 +1011,11 @@ export default {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding-right: 0.75rem;
+  padding: 0 0.75rem 0 0.5rem;
+  /* Small categories get a proportional width too narrow for their value label,
+     which then gets clipped (e.g. "$10.3K" showing as "0.3K"). Never shrink a bar
+     below its label width; the label carries the exact value. */
+  min-width: max-content;
   transition: width 0.6s ease;
 }
 
@@ -996,6 +1023,7 @@ export default {
   font-size: 0.813rem;
   font-weight: 700;
   color: white;
+  white-space: nowrap;
 }
 
 .line-chart {
