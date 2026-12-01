@@ -55,7 +55,10 @@ export default {
       daysDelayed: '遅延日数',
       priority: '優先度',
       unitsShort: '単位不足',
-      days: '日'
+      days: '日',
+      actions: '操作',
+      createPO: '発注書を作成',
+      viewPO: '発注書を表示'
     },
     topProducts: {
       title: '収益別トップ製品',
@@ -324,6 +327,42 @@ export default {
     filter: 'フィルター',
     export: 'エクスポート',
     items: '件'
+  },
+
+  // Purchase Orders
+  purchaseOrder: {
+    createTitle: '発注書の作成',
+    viewTitle: '発注書の詳細',
+    itemName: '品目',
+    sku: 'SKU',
+    orderId: '注文ID',
+    shortage: '不足数',
+    units: '単位',
+    supplierName: '仕入先名',
+    supplierPlaceholder: '仕入先名を入力',
+    quantity: '数量',
+    unitCost: '単価',
+    expectedDeliveryDate: '納品予定日',
+    notes: '備考',
+    notesPlaceholder: '任意の備考',
+    total: '合計',
+    poId: '発注番号',
+    status: 'ステータス',
+    statusPending: '保留中',
+    createdDate: '作成日',
+    submit: '発注書を作成',
+    submitting: '作成中...',
+    cancel: 'キャンセル',
+    close: '閉じる',
+    loading: '発注書を読み込み中...',
+    required: 'この項目は必須です',
+    errors: {
+      alreadyExists: 'このバックログ項目にはすでに発注書があります。',
+      invalidInput: '入力内容が無効です。フォームの値を確認してもう一度お試しください。',
+      generic: '発注書の作成に失敗しました。もう一度お試しください。',
+      notFound: 'この品目の発注書が見つかりませんでした。',
+      loadFailed: '発注書の読み込みに失敗しました。'
+    }
   },
 
   // Product Names

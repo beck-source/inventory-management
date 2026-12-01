@@ -1,7 +1,9 @@
+import uuid
+from datetime import date, datetime
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from typing import List, Optional
-from pydantic import BaseModel
+from typing import List, Literal, Optional
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -115,10 +117,64 @@ class PurchaseOrder(BaseModel):
 class CreatePurchaseOrderRequest(BaseModel):
     backlog_item_id: str
     supplier_name: str
-    quantity: int
-    unit_cost: float
-    expected_delivery_date: str
+    quantity: int = Field(gt=0)
+    unit_cost: float = Field(ge=0)
+    # Parsed as a real date so malformed values get a 422; past dates are allowed
+    # because the demo data is dated 2025.
+    expected_delivery_date: date
     notes: Optional[str] = None
+
+    # Validators raise ValueError so blank input yields 422 like every other
+    # validation failure (min_length alone would accept "   ").
+    @field_validator("supplier_name")
+    @classmethod
+    def supplier_name_not_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("supplier_name must not be blank")
+        return value
+
+    @field_validator("notes")
+    @classmethod
+    def blank_notes_to_none(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        return value.strip() or None
+
+TaskPriority = Literal["high", "medium", "low"]
+TaskStatus = Literal["pending", "completed"]
+
+class Task(BaseModel):
+    # The client works in camelCase (dueDate), so the field is aliased and
+    # FastAPI serializes responses by alias.
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: str
+    title: str
+    priority: TaskPriority
+    due_date: date = Field(alias="dueDate")
+    status: TaskStatus = "pending"
+
+class CreateTaskRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    title: str
+    priority: TaskPriority = "medium"
+    due_date: date = Field(alias="dueDate")
+
+    @field_validator("title")
+    @classmethod
+    def title_not_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("title must not be blank")
+        return value
+
+# User-created tasks live only in memory and are lost on restart, like all
+# other data here. The client also shows its own hard-coded mock tasks with
+# integer ids 1-4, so server ids are UUID strings to guarantee no collision
+# (App.vue decides which store to update by looking the id up in its mocks).
+tasks: List[dict] = []
 
 # API endpoints
 @app.get("/")
@@ -303,6 +359,74 @@ def get_monthly_trends():
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
     return result
+
+def find_task(task_id: str) -> dict:
+    task = next((t for t in tasks if t["id"] == task_id), None)
+    if not task:
+        raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
+    return task
+
+@app.get("/api/tasks", response_model=List[Task])
+def get_tasks():
+    """Get user-created tasks, newest first"""
+    return tasks
+
+@app.post("/api/tasks", response_model=Task, status_code=201)
+def create_task(request: CreateTaskRequest):
+    """Create a task"""
+    task = {
+        "id": str(uuid.uuid4()),
+        "title": request.title,
+        "priority": request.priority,
+        "dueDate": request.due_date,
+        "status": "pending",
+    }
+    # Newest first, matching how the client unshifts new tasks into its list
+    tasks.insert(0, task)
+    return task
+
+@app.delete("/api/tasks/{task_id}", response_model=Task)
+def delete_task(task_id: str):
+    """Delete a task and return it"""
+    task = find_task(task_id)
+    tasks.remove(task)
+    return task
+
+@app.patch("/api/tasks/{task_id}", response_model=Task)
+def toggle_task(task_id: str):
+    """Toggle a task between pending and completed"""
+    task = find_task(task_id)
+    task["status"] = "completed" if task["status"] == "pending" else "pending"
+    return task
+
+@app.post("/api/purchase-orders", response_model=PurchaseOrder, status_code=201)
+def create_purchase_order(request: CreatePurchaseOrderRequest):
+    """Create a purchase order for a backlog item"""
+    if not any(item["id"] == request.backlog_item_id for item in backlog_items):
+        raise HTTPException(status_code=404, detail=f"Backlog item {request.backlog_item_id} not found")
+    # One PO per backlog item: the dashboard shows either "Create PO" or "View PO"
+    if any(po["backlog_item_id"] == request.backlog_item_id for po in purchase_orders):
+        raise HTTPException(status_code=409, detail=f"Backlog item {request.backlog_item_id} already has a purchase order")
+
+    purchase_order = {
+        "id": f"PO-{uuid.uuid4().hex[:8].upper()}",
+        # mode="json" turns the date back into "YYYY-MM-DD"; stored POs keep string dates
+        **request.model_dump(mode="json"),
+        "status": "Pending",
+        "created_date": datetime.now().isoformat(timespec="seconds"),
+    }
+    # Appending to the shared list from mock_data makes /api/backlog report
+    # has_purchase_order = true for this item straight away.
+    purchase_orders.append(purchase_order)
+    return purchase_order
+
+@app.get("/api/purchase-orders/{backlog_item_id}", response_model=PurchaseOrder)
+def get_purchase_order_by_backlog_item(backlog_item_id: str):
+    """Get the purchase order for a backlog item"""
+    po = next((po for po in purchase_orders if po["backlog_item_id"] == backlog_item_id), None)
+    if not po:
+        raise HTTPException(status_code=404, detail=f"Purchase order for backlog item {backlog_item_id} not found")
+    return po
 
 if __name__ == "__main__":
     import uvicorn

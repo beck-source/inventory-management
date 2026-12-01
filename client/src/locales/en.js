@@ -55,7 +55,10 @@ export default {
       daysDelayed: 'Days Delayed',
       priority: 'Priority',
       unitsShort: 'units short',
-      days: 'days'
+      days: 'days',
+      actions: 'Actions',
+      createPO: 'Create PO',
+      viewPO: 'View PO'
     },
     topProducts: {
       title: 'Top Products by Revenue',
@@ -324,5 +327,41 @@ export default {
     filter: 'Filter',
     export: 'Export',
     items: 'items'
+  },
+
+  // Purchase Orders
+  purchaseOrder: {
+    createTitle: 'Create Purchase Order',
+    viewTitle: 'Purchase Order Details',
+    itemName: 'Item',
+    sku: 'SKU',
+    orderId: 'Order ID',
+    shortage: 'Shortage',
+    units: 'units',
+    supplierName: 'Supplier Name',
+    supplierPlaceholder: 'Enter supplier name',
+    quantity: 'Quantity',
+    unitCost: 'Unit Cost',
+    expectedDeliveryDate: 'Expected Delivery Date',
+    notes: 'Notes',
+    notesPlaceholder: 'Optional notes',
+    total: 'Total',
+    poId: 'PO Number',
+    status: 'Status',
+    statusPending: 'Pending',
+    createdDate: 'Created Date',
+    submit: 'Create Purchase Order',
+    submitting: 'Creating...',
+    cancel: 'Cancel',
+    close: 'Close',
+    loading: 'Loading purchase order...',
+    required: 'This field is required',
+    errors: {
+      alreadyExists: 'This backlog item already has a purchase order.',
+      invalidInput: 'Invalid input. Please check the form values and try again.',
+      generic: 'Failed to create the purchase order. Please try again.',
+      notFound: 'No purchase order was found for this item.',
+      loadFailed: 'Failed to load the purchase order.'
+    }
   }
 }
