@@ -99,6 +99,30 @@ export const api = {
     return response.data
   },
 
+  async getRestockingRecommendations(filters = {}) {
+    const params = new URLSearchParams()
+    if (filters.budget !== undefined && filters.budget !== null) params.append('budget', filters.budget)
+    if (filters.warehouse && filters.warehouse !== 'all') params.append('warehouse', filters.warehouse)
+    if (filters.category && filters.category !== 'all') params.append('category', filters.category)
+
+    const response = await axios.get(`${API_BASE_URL}/restocking/recommendations?${params.toString()}`)
+    return response.data
+  },
+
+  async placeRestockingOrder({ budget, warehouse, category } = {}) {
+    const body = { budget }
+    if (warehouse && warehouse !== 'all') body.warehouse = warehouse
+    if (category && category !== 'all') body.category = category
+
+    const response = await axios.post(`${API_BASE_URL}/restocking/orders`, body)
+    return response.data
+  },
+
+  async getSubmittedOrders() {
+    const response = await axios.get(`${API_BASE_URL}/restocking/orders`)
+    return response.data
+  },
+
   async getPurchaseOrderByBacklogItem(backlogItemId) {
     const response = await axios.get(`${API_BASE_URL}/purchase-orders/${backlogItemId}`)
     return response.data

@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -126,7 +127,63 @@ export default {
       status: 'ステータス',
       expectedDelivery: '予定配達日',
       actualDelivery: '実際の配達日'
+    },
+    submittedOrders: {
+      title: '発注済み注文',
+      empty: '送信済みの補充発注はまだありません。',
+      loadError: '発注済み注文の読み込みに失敗しました。',
+      orderId: '注文ID',
+      submitted: '送信日',
+      items: '品目',
+      total: '合計',
+      leadTime: 'リードタイム',
+      expectedDelivery: '納品予定日',
+      status: 'ステータス',
+      days: '{count}日',
+      statuses: {
+        Submitted: '送信済み'
+      }
     }
+  },
+
+  // 補充発注
+  restocking: {
+    title: '補充発注',
+    description: '需要予測に基づいて補充予算を計画し、補充注文を送信します',
+    budget: '予算',
+    budgetInputLabel: '予算 (USD)',
+    budgetInputLabelJpy: '予算 (JPY)',
+    plannedSpend: '計画支出',
+    remaining: '残予算',
+    approxJpy: '約 {amount}',
+    recommendations: '推奨購入品目',
+    notFunded: '予算不足の品目',
+    notFundedHint: '補充が必要ですが、現在の予算では賄えない品目です。',
+    noRecommendations: '現在のフィルターと予算では補充が必要な品目はありません。',
+    table: {
+      item: '品目 / SKU',
+      warehouse: '倉庫',
+      onHand: '在庫数',
+      forecast: '予測需要',
+      shortfall: '不足数',
+      orderQty: '発注数量',
+      unitCost: '単価',
+      lineCost: '小計',
+      trend: 'トレンド',
+      leadTime: 'リードタイム'
+    },
+    days: '{count}日',
+    placeOrder: '注文する',
+    placingOrder: '注文を送信中...',
+    orderPlaced: '注文 {id} を送信しました。',
+    orderDetails: 'リードタイム: {leadTime}日。納品予定日: {date}。',
+    viewOrders: '発注済み注文を表示',
+    orderFailed: '注文の送信に失敗しました。',
+    orderPlacedStale: '注文 {id} は以前の予算またはフィルターで送信されました。再度注文する前に現在の計画を確認してください。',
+    partial: '一部のみ',
+    unfunded: '未手配 {count}',
+    retry: '再試行',
+    loadFailed: '補充の推奨データの読み込みに失敗しました'
   },
 
   // Finance/Spending

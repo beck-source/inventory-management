@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -126,7 +127,63 @@ export default {
       status: 'Status',
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
+    },
+    submittedOrders: {
+      title: 'Submitted Orders',
+      empty: 'No restocking orders have been submitted yet.',
+      loadError: 'Failed to load submitted orders.',
+      orderId: 'Order ID',
+      submitted: 'Submitted',
+      items: 'Items',
+      total: 'Total',
+      leadTime: 'Lead Time',
+      expectedDelivery: 'Expected Delivery',
+      status: 'Status',
+      days: '{count} days',
+      statuses: {
+        Submitted: 'Submitted'
+      }
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan replenishment spend against forecasted demand and place a restocking order',
+    budget: 'Budget',
+    budgetInputLabel: 'Budget (USD)',
+    budgetInputLabelJpy: 'Budget (JPY)',
+    plannedSpend: 'Planned Spend',
+    remaining: 'Remaining',
+    approxJpy: 'Approx. {amount}',
+    recommendations: 'Recommended Purchases',
+    notFunded: 'Not Funded',
+    notFundedHint: 'These items need restocking but do not fit in the current budget.',
+    noRecommendations: 'No items need restocking for the current filters and budget.',
+    table: {
+      item: 'Item / SKU',
+      warehouse: 'Warehouse',
+      onHand: 'On Hand',
+      forecast: 'Forecast',
+      shortfall: 'Shortfall',
+      orderQty: 'Order Qty',
+      unitCost: 'Unit Cost',
+      lineCost: 'Line Cost',
+      trend: 'Trend',
+      leadTime: 'Lead Time'
+    },
+    days: '{count} days',
+    placeOrder: 'Place Order',
+    placingOrder: 'Placing order...',
+    orderPlaced: 'Order {id} placed.',
+    orderDetails: 'Lead time: {leadTime} days. Expected delivery: {date}.',
+    viewOrders: 'View submitted orders',
+    orderFailed: 'Failed to place order.',
+    orderPlacedStale: 'Order {id} was placed for the previous budget or filters. Review the current plan before ordering again.',
+    partial: 'Partial',
+    unfunded: '{count} unfunded',
+    retry: 'Retry',
+    loadFailed: 'Failed to load restocking recommendations'
   },
 
   // Finance/Spending
