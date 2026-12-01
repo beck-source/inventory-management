@@ -29,6 +29,45 @@
 
       <div class="card">
         <div class="card-header">
+          <h3 class="card-title">{{ t('orders.submitted.title') }} ({{ submittedOrders.length }})</h3>
+          <p class="card-subtitle">{{ t('orders.submitted.description') }}</p>
+        </div>
+        <div v-if="submittedOrders.length === 0" class="submitted-empty">{{ t('orders.submitted.empty') }}</div>
+        <div v-else class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ t('orders.table.orderNumber') }}</th>
+                <th>{{ t('orders.table.items') }}</th>
+                <th>{{ t('orders.submitted.submittedOn') }}</th>
+                <th>{{ t('orders.submitted.leadTime') }}</th>
+                <th>{{ t('orders.table.expectedDelivery') }}</th>
+                <th>{{ t('orders.table.status') }}</th>
+                <th>{{ t('orders.table.totalValue') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="order in submittedOrders" :key="order.id">
+                <td><strong>{{ order.order_number }}</strong></td>
+                <td>
+                  <div v-for="line in order.items" :key="line.sku" class="submitted-line">
+                    {{ translateProductName(line.name) }}
+                    <span class="item-meta">{{ t('orders.quantity') }}: {{ line.quantity.toLocaleString() }} &middot; {{ line.supplier }}</span>
+                  </div>
+                </td>
+                <td>{{ formatDate(order.submitted_at) }}</td>
+                <td><strong>{{ t('orders.submitted.leadTimeDays', { count: order.lead_time_days }) }}</strong></td>
+                <td>{{ formatDate(order.expected_delivery) }}</td>
+                <td><span class="badge info">{{ t('status.submitted') }}</span></td>
+                <td><strong>{{ currencySymbol }}{{ order.total_value.toLocaleString() }}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
           <h3 class="card-title">{{ t('orders.allOrders') }} ({{ orders.length }})</h3>
         </div>
         <div class="table-container">
@@ -96,6 +135,18 @@ export default {
     const error = ref(null)
     const orders = ref([])
 
+    const submittedOrders = ref([])
+
+    // Submitted restocking orders are not affected by the shared filters (they have no
+    // warehouse/category/month fields), and a failure here must not hide the main table.
+    const loadSubmittedOrders = async () => {
+      try {
+        submittedOrders.value = await api.getSubmittedOrders()
+      } catch (err) {
+        submittedOrders.value = []
+      }
+    }
+
     // Use shared filters
     const {
       selectedPeriod,
@@ -153,10 +204,14 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    onMounted(() => {
+      loadOrders()
+      loadSubmittedOrders()
+    })
 
     return {
       t,
+      submittedOrders,
       loading,
       error,
       orders,
@@ -201,6 +256,24 @@ export default {
 
 .col-value {
   width: 120px;
+}
+
+/* Submitted restocking orders */
+.card-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+.submitted-empty {
+  padding: 1.5rem;
+  color: #64748b;
+}
+
+.submitted-line {
+  display: flex;
+  flex-direction: column;
+  padding: 0.25rem 0;
 }
 
 /* Items details styling */

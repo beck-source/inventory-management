@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -126,7 +127,46 @@ export default {
       status: 'Status',
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
+    },
+    submitted: {
+      title: 'Submitted Orders',
+      description: 'Restocking orders placed from the Restocking tab',
+      empty: 'No restocking orders submitted yet.',
+      submittedOn: 'Submitted',
+      leadTime: 'Lead Time',
+      leadTimeDays: '{count} days',
+      supplier: 'Supplier'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Set a budget and get recommended items to restock based on the demand forecast',
+    budgetTitle: 'Available Budget',
+    budgetHint: 'Items are ranked by forecast growth and ordered at their forecasted 30-day demand until the budget is used.',
+    budgetUsed: 'Budget used',
+    remaining: 'Remaining',
+    recommended: 'Recommended Items',
+    noRecommendations: 'No items fit this budget. Increase the budget to see recommendations.',
+    table: {
+      item: 'Item',
+      trend: 'Trend',
+      forecast: 'Forecast Demand',
+      quantity: 'Order Qty',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Total',
+      supplier: 'Supplier',
+      leadTime: 'Lead Time'
+    },
+    orderTotal: 'Order total',
+    orderLeadTime: 'Estimated delivery lead time',
+    days: '{count} days',
+    placeOrder: 'Place Order',
+    placing: 'Placing order...',
+    orderPlaced: 'Order {number} placed. Delivery expected in {days} days.',
+    viewOrders: 'View in Orders',
+    failed: 'Could not place the order: '
   },
 
   // Finance/Spending
@@ -204,6 +244,7 @@ export default {
     shipped: 'Shipped',
     processing: 'Processing',
     backordered: 'Backordered',
+    submitted: 'Submitted',
     inStock: 'In Stock',
     lowStock: 'Low Stock',
     adequate: 'Adequate'
