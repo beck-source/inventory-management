@@ -68,11 +68,67 @@
                 </td>
                 <td class="col-date">{{ formatDate(order.order_date) }}</td>
                 <td class="col-date">{{ formatDate(order.expected_delivery) }}</td>
-                <td class="col-value"><strong>{{ currencySymbol }}{{ order.total_value.toLocaleString() }}</strong></td>
+                <td class="col-value"><strong>{{ formatMoney(order.total_value) }}</strong></td>
               </tr>
             </tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <!-- Restocking orders: own loading/error/empty states, independent of the orders list above -->
+    <div class="card submitted-orders">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">{{ t('orders.submitted.title') }} ({{ restockOrders.length }})</h3>
+          <p class="section-note">{{ t('orders.submitted.filterNote') }}</p>
+        </div>
+      </div>
+
+      <div v-if="restockLoading" class="loading">{{ t('common.loading') }}</div>
+      <div v-else-if="restockError" class="error">{{ restockError }}</div>
+      <div v-else-if="restockOrders.length === 0" class="empty-state">{{ t('orders.submitted.empty') }}</div>
+      <div v-else class="table-container">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th class="col-order-number">{{ t('orders.submitted.table.orderNumber') }}</th>
+              <th class="col-date">{{ t('orders.submitted.table.submittedDate') }}</th>
+              <th class="col-items">{{ t('orders.submitted.table.items') }}</th>
+              <th class="col-value">{{ t('orders.submitted.table.totalCost') }}</th>
+              <th class="col-lead-time">{{ t('orders.submitted.table.leadTime') }}</th>
+              <th class="col-date">{{ t('orders.submitted.table.expectedDelivery') }}</th>
+              <th class="col-status">{{ t('orders.submitted.table.status') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="order in restockOrders" :key="order.id">
+              <td class="col-order-number"><strong>{{ order.order_number }}</strong></td>
+              <td class="col-date">{{ formatDate(order.order_date) }}</td>
+              <td class="col-items">
+                <details class="items-details">
+                  <summary class="items-summary">
+                    {{ t('orders.itemsCount', { count: order.items.length }) }}
+                  </summary>
+                  <div class="items-dropdown">
+                    <div v-for="item in order.items" :key="item.item_sku" class="item-entry">
+                      <span class="item-name">{{ translateProductName(item.item_name) }}</span>
+                      <span class="item-meta">
+                        {{ item.item_sku }} - {{ t('orders.quantity') }}: {{ item.quantity }} @ {{ formatMoney(item.unit_cost) }}
+                      </span>
+                    </div>
+                  </div>
+                </details>
+              </td>
+              <td class="col-value"><strong>{{ formatMoney(order.total_cost) }}</strong></td>
+              <td class="col-lead-time">{{ t('orders.submitted.leadTimeDays', { days: order.lead_time_days }) }}</td>
+              <td class="col-date">{{ formatDate(order.expected_delivery) }}</td>
+              <td class="col-status">
+                <span class="badge info">{{ translateRestockStatus(order.status) }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -83,11 +139,12 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrencyWithDecimals } from '../utils/currency'
 
 export default {
   name: 'Orders',
   setup() {
-    const { t, currentCurrency, translateProductName, translateCustomerName } = useI18n()
+    const { t, currentCurrency, currentLocale, translateProductName, translateCustomerName } = useI18n()
 
     const currencySymbol = computed(() => {
       return currentCurrency.value === 'JPY' ? '¥' : '$'
@@ -144,16 +201,51 @@ export default {
     }
 
     const formatDate = (dateString) => {
-      const { currentLocale } = useI18n()
+      const date = new Date(dateString)
+      if (isNaN(date.getTime())) return '-'
       const locale = currentLocale.value === 'ja' ? 'ja-JP' : 'en-US'
-      return new Date(dateString).toLocaleDateString(locale, {
+      return date.toLocaleDateString(locale, {
         year: 'numeric',
         month: 'short',
         day: 'numeric'
       })
     }
 
-    onMounted(loadOrders)
+    // Submitted restocking orders have no warehouse/category/month, so they are
+    // loaded once on mount and intentionally not tied to the global filter watch above
+    const restockOrders = ref([])
+    const restockLoading = ref(true)
+    const restockError = ref(null)
+
+    const loadRestockOrders = async () => {
+      try {
+        restockLoading.value = true
+        restockError.value = null
+        restockOrders.value = await api.getRestockOrders()
+      } catch (err) {
+        restockError.value = t('orders.submitted.loadError') + ': ' + err.message
+      } finally {
+        restockLoading.value = false
+      }
+    }
+
+    const formatMoney = (amount) => {
+      const value = Number(amount)
+      if (!Number.isFinite(value)) return '-'
+      return formatCurrencyWithDecimals(value, currentCurrency.value, 2)
+    }
+
+    const translateRestockStatus = (status) => {
+      const key = `orders.submitted.statuses.${String(status).toLowerCase()}`
+      const translated = t(key)
+      // t() returns the key when no translation exists; fall back to the raw status
+      return translated === key ? status : translated
+    }
+
+    onMounted(() => {
+      loadOrders()
+      loadRestockOrders()
+    })
 
     return {
       t,
@@ -165,7 +257,12 @@ export default {
       formatDate,
       currencySymbol,
       translateProductName,
-      translateCustomerName
+      translateCustomerName,
+      restockOrders,
+      restockLoading,
+      restockError,
+      formatMoney,
+      translateRestockStatus
     }
   }
 }
@@ -201,6 +298,35 @@ export default {
 
 .col-value {
   width: 120px;
+}
+
+.col-lead-time {
+  width: 110px;
+}
+
+/* Submitted (restocking) orders section */
+.submitted-orders {
+  margin-top: 1.25rem;
+}
+
+/* Few rows here, so an absolute dropdown would be clipped by .table-container; expand inline */
+.submitted-orders .items-dropdown {
+  position: static;
+  box-shadow: none;
+  min-width: 0;
+}
+
+.section-note {
+  margin-top: 0.25rem;
+  font-size: 0.813rem;
+  color: #64748b;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: #64748b;
+  font-size: 0.938rem;
 }
 
 /* Items details styling */

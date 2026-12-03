@@ -2,7 +2,7 @@
 name: code-reviewer
 description: Real-time code review for quality, best practices, and maintainability
 tools: Read, Grep, Glob
-model: sonnet
+model: opus
 color: purple
 ---
 

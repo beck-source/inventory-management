@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -126,6 +127,25 @@ export default {
       status: 'Status',
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
+    },
+    submitted: {
+      title: 'Submitted Orders',
+      filterNote: 'Restocking orders are not tied to a warehouse or category, so global filters do not apply here.',
+      empty: 'No restocking orders have been submitted yet.',
+      loadError: 'Failed to load submitted orders',
+      leadTimeDays: '{days} days',
+      table: {
+        orderNumber: 'Order Number',
+        submittedDate: 'Submitted',
+        items: 'Items',
+        totalCost: 'Total Cost',
+        leadTime: 'Lead Time',
+        expectedDelivery: 'Expected Delivery',
+        status: 'Status'
+      },
+      statuses: {
+        submitted: 'Submitted'
+      }
     }
   },
 
@@ -175,6 +195,7 @@ export default {
     stableDemand: 'Stable Demand',
     decreasingDemand: 'Decreasing Demand',
     itemsCount: '{count} items',
+    itemsCountOne: '{count} item',
     more: 'more...',
     demandForecasts: 'Demand Forecasts',
     table: {
@@ -186,6 +207,43 @@ export default {
       trend: 'Trend',
       period: 'Period'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Set a budget to get restocking recommendations based on demand forecasts',
+    budgetLabel: 'Restocking Budget',
+    budgetHint: 'Full restock of every demand gap costs {amount}',
+    summary: {
+      budget: 'Budget',
+      recommendedTotal: 'Recommended Total',
+      remainingBudget: 'Remaining Budget',
+      items: 'Items',
+      leadTime: 'Est. Lead Time',
+      leadTimeDays: '{days} days'
+    },
+    recommendations: 'Recommendations',
+    updating: 'Updating...',
+    empty: 'The selected budget is too small to purchase any recommended items. Increase the budget to see recommendations.',
+    loadError: 'Failed to load restocking recommendations',
+    table: {
+      sku: 'SKU',
+      itemName: 'Item Name',
+      trend: 'Trend',
+      demandGap: 'Demand Gap',
+      quantity: 'Recommended Qty',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time (Days)'
+    },
+    partialOfGap: '{quantity} of {gap}',
+    placeOrder: 'Place Order',
+    placingOrder: 'Placing Order...',
+    orderPlaced: 'Order {orderNumber} submitted.',
+    expectedDelivery: 'Expected delivery: {date}',
+    viewOrders: 'View in Orders',
+    orderError: 'Failed to place order'
   },
 
   // Filters

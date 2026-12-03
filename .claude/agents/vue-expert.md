@@ -2,7 +2,7 @@
 name: vue-expert
 description: Vue 3 frontend specialist for features, UI components, styling, and client-side functionality
 tools: Read, Write, Edit, Glob, Grep, Bash, mcp__playwright__*
-model: sonnet
+model: opus
 color: orange
 ---
 

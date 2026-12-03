@@ -22,6 +22,9 @@
           <router-link to="/demand" :class="{ active: $route.path === '/demand' }">
             {{ t('nav.demandForecast') }}
           </router-link>
+          <router-link to="/restocking" :class="{ active: $route.path === '/restocking' }">
+            {{ t('nav.restocking') }}
+          </router-link>
           <router-link to="/reports" :class="{ active: $route.path === '/reports' }">
             Reports
           </router-link>
@@ -220,6 +223,7 @@ body {
   font-weight: 700;
   color: #0f172a;
   letter-spacing: -0.025em;
+  white-space: nowrap;
 }
 
 .subtitle {
@@ -244,6 +248,21 @@ body {
   border-radius: 6px;
   transition: all 0.2s ease;
   position: relative;
+  white-space: nowrap;
+}
+
+/* With eight tabs, the default padding pushes multi-word labels onto two lines below ~1440px */
+@media (max-width: 1440px) {
+  .nav-tabs a {
+    padding: 0.625rem 0.75rem;
+  }
+}
+
+/* Below this width the subtitle wraps beside the logo; drop it so the header stays one line */
+@media (max-width: 1320px) {
+  .subtitle {
+    display: none;
+  }
 }
 
 .nav-tabs a:hover {

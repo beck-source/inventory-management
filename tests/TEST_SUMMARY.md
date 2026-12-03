@@ -2,7 +2,7 @@
 
 ## Test Coverage Overview
 
-All backend API tests are passing with **55 tests** covering the entire application functionality.
+All backend API tests are passing with **59 tests**. There are currently no tests for the orders endpoints (`/api/orders`, `/api/orders/{order_id}`).
 
 ## Test Suites
 
@@ -30,21 +30,7 @@ All backend API tests are passing with **55 tests** covering the entire applicat
 - ✅ Quantity and cost type validation
 - ✅ Non-negative value validation
 
-### 3. Orders Endpoints (15 tests)
-- ✅ Get all orders
-- ✅ Filter by warehouse, category, status, month
-- ✅ Quarter filtering (Q1-2025)
-- ✅ Multiple filter combinations
-- ✅ Power Supplies category orders
-- ✅ Get specific order by ID
-- ✅ 404 handling for non-existent orders
-- ✅ Order items structure validation
-- ✅ Valid status values (Delivered, Shipped, Processing, Backordered)
-- ✅ Date format validation (ISO format)
-- ✅ Delivered orders have actual_delivery date
-- ✅ **Actual calculation**: Total value = sum(quantity × unit_price)
-
-### 4. Demand Forecast Endpoints (5 tests)
+### 3. Demand Forecast Endpoints (5 tests)
 - ✅ Get demand forecasts
 - ✅ Valid trend values (increasing, stable, decreasing)
 - ✅ Non-negative demand values
@@ -52,13 +38,13 @@ All backend API tests are passing with **55 tests** covering the entire applicat
 - ✅ **NEW**: At least 5 stable demand items exist
 - ✅ **NEW**: New items (Temperature Sensor Module, Logic Controller Board) are present and stable
 
-### 5. Backlog Endpoints (4 tests)
+### 4. Backlog Endpoints (4 tests)
 - ✅ Get backlog items
 - ✅ Valid priority values (high, medium, low)
 - ✅ Non-negative quantities
 - ✅ Non-negative days delayed
 
-### 6. Spending Endpoints (6 tests)
+### 5. Spending Endpoints (6 tests)
 - ✅ Get spending summary
 - ✅ Get monthly spending data
 - ✅ **NEW**: All cost categories present (procurement, operational, labor, overhead)
@@ -66,16 +52,23 @@ All backend API tests are passing with **55 tests** covering the entire applicat
 - ✅ Get category spending
 - ✅ Get recent transactions
 
-### 7. Root Endpoint (2 tests)
+### 6. Root Endpoint (2 tests)
 - ✅ Root endpoint returns API info
 - ✅ Message and version structure
+
+### 7. Restocking Endpoints (19 tests)
+- ✅ Recommendations stay within budget, exclude non-growing items, never exceed the demand gap
+- ✅ Highest % growth item ranked first; large budget fills every gap
+- ✅ **Actual calculations**: line total = quantity × unit cost, total = sum of lines
+- ✅ Orders priced from server data, ignoring client prices
+- ✅ Order lead time = slowest item; expected delivery = order date + lead time
+- ✅ Over-budget, unknown SKU, duplicate SKU, empty and zero-quantity orders rejected
 
 ## Key Testing Principles
 
 ### ✅ No Hardcoded Values
 Tests verify **actual calculations** and **real data relationships**:
 - Dashboard metrics are calculated from actual order/inventory data
-- Order totals are verified against item quantities and prices
 - Demand forecast percentages are calculated from actual current/forecasted values
 - Spending variety is detected by checking for unique values across months
 
@@ -97,13 +90,13 @@ Recent additions are fully tested:
 
 ```bash
 cd tests
-python -m pytest backend/ -v
+uv run --project ../server pytest -v
 ```
 
 ## Test Results
-- **Total Tests**: 55
-- **Passed**: 55 ✅
+- **Total Tests**: 59
+- **Passed**: 59 ✅
 - **Failed**: 0
-- **Warnings**: 3 (configuration-related, non-critical)
+- **Warnings**: 1 (Starlette deprecation warning about `httpx`, non-critical)
 
 All tests validate the **actual implementation** without cheating or hardcoding success values!
