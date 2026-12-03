@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -112,6 +113,20 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submittedOrders: {
+      title: 'Submitted Orders',
+      description: 'Restocking orders submitted from the Restocking tab (not affected by filters)',
+      empty: 'No restocking orders have been submitted yet.',
+      orderNumber: 'Order Number',
+      submittedDate: 'Submitted',
+      items: 'Items',
+      total: 'Total',
+      leadTime: 'Lead Time',
+      expectedDelivery: 'Expected Delivery',
+      status: 'Status',
+      statusSubmitted: 'Submitted',
+      days: '{days} days'
+    },
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -186,6 +201,38 @@ export default {
       trend: 'Trend',
       period: 'Period'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Recommended purchases for items with rising forecasted demand, within your budget',
+    budgetLabel: 'Restocking budget',
+    budgetHint: 'Drag to set the maximum amount to spend',
+    summary: {
+      budget: 'Budget',
+      recommendedTotal: 'Recommended Total',
+      remaining: 'Remaining',
+      longestLeadTime: 'Longest Lead Time'
+    },
+    recommendations: 'Recommended Restocking',
+    table: {
+      sku: 'SKU',
+      item: 'Item',
+      trend: 'Trend',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time'
+    },
+    days: '{days} days',
+    placeOrder: 'Place Order',
+    submitting: 'Submitting...',
+    emptyState: 'No restocking recommended for this budget.',
+    orderSuccess: 'Order {orderNumber} submitted. Expected lead time: {days} days.',
+    viewOrders: 'View orders',
+    orderError: 'Failed to place order',
+    loadError: 'Failed to load demand forecasts'
   },
 
   // Filters
