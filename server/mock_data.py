@@ -35,5 +35,14 @@ recent_transactions = load_json_file('transactions.json')
 # Load purchase orders
 purchase_orders = load_json_file('purchase_orders.json')
 
+# Restocking orders submitted at runtime from the Restocking tab.
+# Starts empty and lives only in memory (lost on restart). main.py imports this
+# list by name, so it must only be mutated in place (append), never reassigned.
+restock_orders = []
+
+# Header tasks created at runtime from the Tasks modal. In memory only, and
+# imported by name in main.py, so mutate in place (append/remove), never reassign.
+tasks = []
+
 # All data is now loaded from JSON files in the data/ directory
 # This allows for easier maintenance and updates of the sample data

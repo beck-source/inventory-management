@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -112,6 +113,17 @@ export default {
     onTimeDelivery: '定時配達',
     itemsCount: '{count}件',
     quantity: '数量',
+    submitted: {
+      title: '送信済み注文',
+      empty: '送信済みの補充注文はまだありません',
+      loadFailed: '送信済み注文の読み込みに失敗しました',
+      orderNumber: '注文番号',
+      submittedDate: '送信日',
+      items: '品目',
+      totalCost: '合計金額',
+      leadTime: 'リードタイム(日)',
+      expectedDelivery: '納品予定日'
+    },
     table: {
       orderNumber: '注文番号',
       orderId: '注文ID',
@@ -186,6 +198,76 @@ export default {
       trend: 'トレンド',
       period: '期間'
     }
+  },
+
+  // 補充発注
+  restocking: {
+    title: '補充発注',
+    description: '予測需要に基づき予算内で購入を計画',
+    budget: '予算',
+    budgetHint: '予算を調整すると推奨数量が変わります',
+    totalAllocated: '配分合計',
+    remainingBudget: '残り予算',
+    recommendations: '推奨項目',
+    empty: '現在のフィルターでは補充は不要です',
+    overBudget: '合計が予算を超えています。数量を減らしてください。',
+    placeOrder: '発注する',
+    placing: '発注中...',
+    failed: '発注に失敗しました',
+    loadFailed: '補充データの読み込みに失敗しました',
+    success: {
+      title: '注文を送信しました',
+      orderNumber: '注文番号',
+      total: '合計金額',
+      leadTime: 'リードタイム',
+      viewOrders: '注文を表示'
+    },
+    days: '{count}日',
+    table: {
+      sku: 'SKU',
+      itemName: '品目名',
+      trend: '傾向',
+      forecastedDemand: '予測需要',
+      unitCost: '単価',
+      quantity: '推奨数量',
+      lineTotal: '小計',
+      leadTime: 'リードタイム(日)',
+      reason: '理由'
+    },
+    reason: {
+      growth: '需要増加 {percent}%',
+      belowReorder: '再発注点以下',
+      partial: '予算により一部のみ充足',
+      declining: '需要減少のため優先度最低'
+    }
+  },
+
+  // 発注書
+  purchaseOrder: {
+    createPO: '発注書を作成',
+    viewPO: '発注書を表示',
+    createTitle: '発注書の作成',
+    viewTitle: '発注書の詳細',
+    item: '品目',
+    shortage: '不足数',
+    supplierName: '仕入先名',
+    quantity: '数量',
+    unitCost: '単価(USD)',
+    lineTotal: '小計',
+    expectedDelivery: '納品予定日',
+    notes: '備考(任意)',
+    poId: '発注書ID',
+    status: 'ステータス',
+    createdDate: '作成日',
+    submit: '発注書を作成する',
+    submitting: '作成中...',
+    cancel: 'キャンセル',
+    close: '閉じる',
+    loading: '発注書を読み込み中...',
+    loadFailed: '発注書の読み込みに失敗しました',
+    createFailed: '発注書の作成に失敗しました',
+    required: 'この項目は必須です',
+    units: '{count}個'
   },
 
   // Filters

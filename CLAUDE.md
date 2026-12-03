@@ -2,6 +2,7 @@
 
 Factory Inventory Management System Demo with GitHub integration - Full-stack application with Vue 3 frontend, Python FastAPI backend, and in-memory mock data (no database).
 
+
 > ⚠️ **This repository and any fork you create are PUBLIC.** Do not commit credentials, internal hostnames, or private registry URLs. `client/.npmrc` pins the public npm registry and `client/package-lock.json` is gitignored to prevent locally-configured registries from leaking into commits — leave both in place.
 
 ## Critical Tool Usage Rules
@@ -47,6 +48,7 @@ npm install && npm run dev
 **Filter System**: 4 filters (Time Period, Warehouse, Category, Order Status) apply to all data via query params
 **Data Flow**: Vue filters → `client/src/api.js` → FastAPI → In-memory filtering → Pydantic validation → Computed properties
 **Reactivity**: Raw data in refs (`allOrders`, `inventoryItems`), derived data in computed properties
+**Comments**: Always document non-obvious logic changes with comments. Explain the why for edge-case guards, workarounds, and filter or date handling quirks. Skip comments for trivial or self-explanatory changes.
 
 ## API Endpoints
 - `GET /api/inventory` - Filters: warehouse, category
@@ -54,6 +56,9 @@ npm install && npm run dev
 - `GET /api/dashboard/summary` - All filters
 - `GET /api/demand`, `/api/backlog` - No filters
 - `GET /api/spending/*` - Summary, monthly, categories, transactions
+- `GET/POST /api/restocking-orders` - Submitted restocking orders (in-memory)
+- `GET/POST/PATCH/DELETE /api/tasks` - Header tasks (in-memory)
+- `POST /api/purchase-orders`, `GET /api/purchase-orders/{backlog_item_id}` - One PO per backlog item (in-memory)
 
 ## Common Issues
 1. Use unique keys in v-for (not `index`) - use `sku`, `month`, etc.

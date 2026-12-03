@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -112,6 +113,17 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submitted: {
+      title: 'Submitted Orders',
+      empty: 'No restocking orders submitted yet',
+      loadFailed: 'Failed to load submitted orders',
+      orderNumber: 'Order Number',
+      submittedDate: 'Submitted',
+      items: 'Items',
+      totalCost: 'Total Cost',
+      leadTime: 'Lead Time (days)',
+      expectedDelivery: 'Expected Delivery'
+    },
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -186,6 +198,76 @@ export default {
       trend: 'Trend',
       period: 'Period'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan purchases from forecasted demand within a budget',
+    budget: 'Budget',
+    budgetHint: 'Adjust the budget to change the suggested quantities',
+    totalAllocated: 'Total Allocated',
+    remainingBudget: 'Remaining Budget',
+    recommendations: 'Recommendations',
+    empty: 'No restocking needed for the current filters',
+    overBudget: 'Total exceeds the budget. Reduce quantities to place the order.',
+    placeOrder: 'Place Order',
+    placing: 'Placing order...',
+    failed: 'Failed to place order',
+    loadFailed: 'Failed to load restocking data',
+    success: {
+      title: 'Order submitted',
+      orderNumber: 'Order Number',
+      total: 'Total Cost',
+      leadTime: 'Lead Time',
+      viewOrders: 'View in Orders'
+    },
+    days: '{count} days',
+    table: {
+      sku: 'SKU',
+      itemName: 'Item Name',
+      trend: 'Trend',
+      forecastedDemand: 'Forecasted Demand',
+      unitCost: 'Unit Cost',
+      quantity: 'Suggested Qty',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time (days)',
+      reason: 'Reason'
+    },
+    reason: {
+      growth: 'Demand growth {percent}%',
+      belowReorder: 'at or below reorder point',
+      partial: 'partially filled by budget',
+      declining: 'declining demand, lowest priority'
+    }
+  },
+
+  // Purchase orders
+  purchaseOrder: {
+    createPO: 'Create PO',
+    viewPO: 'View PO',
+    createTitle: 'Create Purchase Order',
+    viewTitle: 'Purchase Order Details',
+    item: 'Item',
+    shortage: 'Shortage',
+    supplierName: 'Supplier Name',
+    quantity: 'Quantity',
+    unitCost: 'Unit Cost (USD)',
+    lineTotal: 'Line Total',
+    expectedDelivery: 'Expected Delivery Date',
+    notes: 'Notes (optional)',
+    poId: 'PO ID',
+    status: 'Status',
+    createdDate: 'Created',
+    submit: 'Create Purchase Order',
+    submitting: 'Creating...',
+    cancel: 'Cancel',
+    close: 'Close',
+    loading: 'Loading purchase order...',
+    loadFailed: 'Failed to load purchase order',
+    createFailed: 'Failed to create purchase order',
+    required: 'This field is required',
+    units: '{count} units'
   },
 
   // Filters
