@@ -74,6 +74,45 @@
           </table>
         </div>
       </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">{{ t('orders.submitted.title') }} ({{ submittedOrders.length }})</h3>
+        </div>
+        <div v-if="submittedLoading" class="loading">{{ t('common.loading') }}</div>
+        <div v-else-if="submittedError" class="error">{{ submittedError }}</div>
+        <div v-else-if="submittedOrders.length === 0" class="empty-state">{{ t('orders.submitted.empty') }}</div>
+        <div v-else class="table-container">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th class="col-order-number">{{ t('orders.submitted.table.orderNumber') }}</th>
+                <th class="col-items">{{ t('orders.submitted.table.items') }}</th>
+                <th class="col-status">{{ t('orders.submitted.table.status') }}</th>
+                <th class="col-date">{{ t('orders.submitted.table.orderDate') }}</th>
+                <th class="col-lead-time">{{ t('orders.submitted.table.leadTime') }}</th>
+                <th class="col-date">{{ t('orders.submitted.table.expectedDelivery') }}</th>
+                <th class="col-value">{{ t('orders.submitted.table.totalValue') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="order in submittedOrders" :key="order.id">
+                <td class="col-order-number"><strong>{{ order.order_number }}</strong></td>
+                <td class="col-items">{{ t('orders.itemsCount', { count: order.items.length }) }}</td>
+                <td class="col-status">
+                  <span :class="['badge', getOrderStatusClass(order.status)]">
+                    {{ t(`status.${order.status.toLowerCase()}`) }}
+                  </span>
+                </td>
+                <td class="col-date">{{ formatDate(order.order_date) }}</td>
+                <td class="col-lead-time">{{ formatLeadTime(order.lead_time_days) }}</td>
+                <td class="col-date">{{ formatDate(order.expected_delivery) }}</td>
+                <td class="col-value"><strong>{{ currencySymbol }}{{ order.total_value.toLocaleString() }}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -95,6 +134,9 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    const submittedOrders = ref([])
+    const submittedLoading = ref(true)
+    const submittedError = ref(null)
 
     // Use shared filters
     const {
@@ -129,6 +171,19 @@ export default {
       loadOrders()
     })
 
+    const loadSubmittedOrders = async () => {
+      try {
+        submittedLoading.value = true
+        submittedError.value = null
+        submittedOrders.value = await api.getRestockOrders()
+      } catch (err) {
+        submittedError.value = t('orders.submitted.loadError')
+        console.error('Failed to load submitted orders:', err)
+      } finally {
+        submittedLoading.value = false
+      }
+    }
+
     const getOrdersByStatus = (status) => {
       return orders.value.filter(order => order.status === status)
     }
@@ -153,16 +208,26 @@ export default {
       })
     }
 
+    const formatLeadTime = (days) => {
+      const value = Number(days)
+      return Number.isFinite(value) ? value.toFixed(1) : '-'
+    }
+
     onMounted(loadOrders)
+    onMounted(loadSubmittedOrders)
 
     return {
       t,
       loading,
       error,
       orders,
+      submittedOrders,
+      submittedLoading,
+      submittedError,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
+      formatLeadTime,
       currencySymbol,
       translateProductName,
       translateCustomerName
@@ -180,27 +245,31 @@ export default {
 
 /* Column widths */
 .col-order-number {
-  width: 130px;
+  width: 120px;
 }
 
 .col-customer {
-  width: 180px;
+  width: 160px;
 }
 
 .col-items {
-  width: 200px;
+  width: 170px;
 }
 
 .col-status {
-  width: 130px;
+  width: 120px;
 }
 
 .col-date {
-  width: 140px;
+  width: 120px;
 }
 
 .col-value {
-  width: 120px;
+  width: 110px;
+}
+
+.col-lead-time {
+  width: 110px;
 }
 
 /* Items details styling */
@@ -209,24 +278,29 @@ export default {
 }
 
 .items-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   cursor: pointer;
-  color: #3b82f6;
+  color: var(--color-info);
   font-weight: 500;
   list-style: none;
   user-select: none;
-  display: inline-block;
 }
 
 .items-summary::-webkit-details-marker {
   display: none;
 }
 
+/* Disclosure triangle drawn with CSS, not a text glyph */
 .items-summary::before {
-  content: '▶';
-  display: inline-block;
-  margin-right: 0.375rem;
-  font-size: 0.75rem;
-  transition: transform 0.2s;
+  content: '';
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 6px solid currentColor;
+  transition: transform 0.15s ease;
 }
 
 .items-details[open] .items-summary::before {
@@ -234,7 +308,6 @@ export default {
 }
 
 .items-summary:hover {
-  color: #2563eb;
   text-decoration: underline;
 }
 
@@ -243,23 +316,23 @@ export default {
   position: absolute;
   top: 100%;
   left: 0;
-  margin-top: 0.5rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  padding: 0.75rem;
+  margin-top: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-popover);
+  padding: 8px;
   z-index: 10;
-  min-width: 300px;
-  max-width: 400px;
+  min-width: 280px;
+  max-width: min(400px, calc(100vw - 48px));
 }
 
 .item-entry {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  border-bottom: 1px solid #f1f5f9;
+  gap: 4px;
+  padding: 8px;
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .item-entry:last-child {
@@ -267,13 +340,13 @@ export default {
 }
 
 .item-name {
-  font-size: 0.875rem;
+  font-size: 14px;
   font-weight: 500;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .item-meta {
-  font-size: 0.813rem;
-  color: #64748b;
+  font-size: 13px;
+  color: var(--color-text-muted);
 }
 </style>

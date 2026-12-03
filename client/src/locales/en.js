@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -126,6 +127,20 @@ export default {
       status: 'Status',
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
+    },
+    submitted: {
+      title: 'Submitted Orders',
+      empty: 'No restocking orders have been submitted yet.',
+      loadError: 'Failed to load submitted orders',
+      table: {
+        orderNumber: 'Order Number',
+        items: 'Items',
+        status: 'Status',
+        orderDate: 'Order Date',
+        leadTime: 'Lead Time (Days)',
+        expectedDelivery: 'Expected Delivery',
+        totalValue: 'Total Value'
+      }
     }
   },
 
@@ -188,6 +203,37 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Recommended purchases based on demand forecasts and on-hand stock, within your budget',
+    budget: 'Budget',
+    updating: 'Updating recommendations...',
+    loadError: 'Failed to load restocking recommendations',
+    summary: {
+      totalCost: 'Total Cost',
+      remainingBudget: 'Remaining Budget',
+      leadTime: 'Lead Time (Days)'
+    },
+    recommendations: 'Recommendations',
+    itemsCount: '{count} items',
+    empty: 'No items need restocking within this budget. Try increasing the budget.',
+    placeOrder: 'Place Order',
+    placingOrder: 'Placing Order...',
+    orderSuccess: 'Order {orderNumber} submitted. Expected delivery: {date}',
+    orderError: 'Failed to place order',
+    table: {
+      name: 'Name',
+      sku: 'SKU',
+      trend: 'Trend',
+      forecastedDemand: 'Forecasted Demand',
+      onHand: 'On Hand',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      lineCost: 'Line Cost'
+    }
+  },
+
   // Filters
   filters: {
     timePeriod: 'Time Period',
@@ -201,6 +247,7 @@ export default {
   // Statuses
   status: {
     delivered: 'Delivered',
+    submitted: 'Submitted',
     shipped: 'Shipped',
     processing: 'Processing',
     backordered: 'Backordered',
