@@ -101,15 +101,19 @@ export default {
 </script>
 
 <style scoped>
+/* Sticky at top: 0 of the main column. It used to sit at top: 70px below the
+   old top nav, which no longer exists. */
 .filters-bar {
   background: #f8fafc;
   border-bottom: 1px solid #e2e8f0;
   padding: 0.75rem 0;
   position: sticky;
-  top: 70px;
+  top: 0;
   z-index: 90;
 }
 
+/* Matches the content width and padding of .main-content so the filters line
+   up with the page header below them */
 .filters-container {
   max-width: 1600px;
   margin: 0 auto;

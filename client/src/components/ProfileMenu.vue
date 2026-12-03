@@ -142,7 +142,7 @@ const handleLogout = () => {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+  background: #2563eb;
   color: white;
   display: flex;
   align-items: center;
@@ -167,6 +167,8 @@ const handleLogout = () => {
   transform: rotate(180deg);
 }
 
+/* Anchored to the top bar by default. The App.vue sidebar rules override this
+   to open to the right of the footer. */
 .dropdown-menu {
   position: absolute;
   top: calc(100% + 0.5rem);
@@ -192,7 +194,7 @@ const handleLogout = () => {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+  background: #2563eb;
   color: white;
   display: flex;
   align-items: center;

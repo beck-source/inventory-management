@@ -75,14 +75,63 @@
         </div>
       </div>
     </div>
+
+    <!-- Client-only section: restocking orders live in localStorage and are not
+         affected by the global filters or by the orders API loading state. -->
+    <div class="card submitted-orders">
+      <div class="card-header">
+        <h3 class="card-title">{{ t('orders.submitted.title') }} ({{ submittedOrders.length }})</h3>
+      </div>
+      <div v-if="submittedOrders.length === 0" class="empty-state">
+        {{ t('orders.submitted.empty') }}
+      </div>
+      <div v-else class="table-container">
+        <table class="submitted-table">
+          <thead>
+            <tr>
+              <th>{{ t('orders.submitted.orderId') }}</th>
+              <th>{{ t('orders.submitted.submittedOn') }}</th>
+              <th>{{ t('orders.submitted.items') }}</th>
+              <th class="num">{{ t('orders.submitted.totalCost') }}</th>
+              <th class="num">{{ t('orders.submitted.leadTime') }}</th>
+              <th>{{ t('orders.submitted.expectedDelivery') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="order in submittedOrders" :key="order.id">
+              <td><strong>{{ order.id }}</strong></td>
+              <td>{{ formatDate(order.created_at) }}</td>
+              <td>
+                <details class="items-details">
+                  <summary class="items-summary">
+                    {{ t('orders.itemsCount', { count: order.items.length }) }}
+                  </summary>
+                  <div class="items-dropdown">
+                    <div v-for="item in order.items" :key="item.sku" class="item-entry">
+                      <span class="item-name">{{ translateProductName(item.name) }}</span>
+                      <span class="item-meta">{{ t('orders.quantity') }}: {{ item.quantity }} @ {{ formatMoney(item.unit_cost, 2) }}</span>
+                    </div>
+                  </div>
+                </details>
+              </td>
+              <td class="num"><strong>{{ formatMoney(order.total_cost, 2) }}</strong></td>
+              <td class="num">{{ t('orders.submitted.days', { count: order.lead_time_days }) }}</td>
+              <td>{{ formatDate(order.expected_delivery) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
-import { ref, onMounted, watch, computed } from 'vue'
+import { ref, onMounted, onBeforeUnmount, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrencyWithDecimals } from '../utils/currency'
+import { readSubmittedOrders, ORDER_SUBMITTED_EVENT } from '../utils/restockingOrders'
 
 export default {
   name: 'Orders',
@@ -146,17 +195,41 @@ export default {
     const formatDate = (dateString) => {
       const { currentLocale } = useI18n()
       const locale = currentLocale.value === 'ja' ? 'ja-JP' : 'en-US'
-      return new Date(dateString).toLocaleDateString(locale, {
+      const date = new Date(dateString)
+      if (isNaN(date.getTime())) return ''
+      return date.toLocaleDateString(locale, {
         year: 'numeric',
         month: 'short',
         day: 'numeric'
       })
     }
 
-    onMounted(loadOrders)
+    const formatMoney = (amount, decimals = 0) => {
+      return formatCurrencyWithDecimals(amount, currentCurrency.value, decimals)
+    }
+
+    // Newest submission first, so a just-placed order is visible at the top
+    const submittedOrders = ref([])
+    const loadSubmittedOrders = () => {
+      submittedOrders.value = readSubmittedOrders()
+        .slice()
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    }
+
+    onMounted(() => {
+      loadOrders()
+      loadSubmittedOrders()
+      window.addEventListener(ORDER_SUBMITTED_EVENT, loadSubmittedOrders)
+    })
+
+    onBeforeUnmount(() => {
+      window.removeEventListener(ORDER_SUBMITTED_EVENT, loadSubmittedOrders)
+    })
 
     return {
       t,
+      submittedOrders,
+      formatMoney,
       loading,
       error,
       orders,
@@ -172,6 +245,25 @@ export default {
 </script>
 
 <style scoped>
+.submitted-orders {
+  margin-top: 1.5rem;
+}
+
+.submitted-table {
+  width: 100%;
+}
+
+.submitted-table th.num,
+.submitted-table td.num {
+  text-align: right;
+}
+
+.empty-state {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: #64748b;
+}
+
 /* Fixed table layout to prevent column shifting */
 .orders-table {
   table-layout: fixed;
@@ -210,7 +302,7 @@ export default {
 
 .items-summary {
   cursor: pointer;
-  color: #3b82f6;
+  color: var(--color-accent);
   font-weight: 500;
   list-style: none;
   user-select: none;
@@ -234,7 +326,7 @@ export default {
 }
 
 .items-summary:hover {
-  color: #2563eb;
+  color: var(--color-accent-hover, #1d4ed8);
   text-decoration: underline;
 }
 

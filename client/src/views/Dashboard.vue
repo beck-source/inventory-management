@@ -731,7 +731,7 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-6);
 }
 
 .header-meta {
@@ -746,10 +746,8 @@ export default {
 .section-title {
   font-size: 1rem;
   font-weight: 600;
-  color: #475569;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 1rem;
+  color: var(--color-text-strong);
+  margin-bottom: var(--space-4);
 }
 
 .kpi-grid {
@@ -771,10 +769,8 @@ export default {
 
 .kpi-label {
   font-size: 0.813rem;
-  font-weight: 600;
+  font-weight: 500;
   color: #64748b;
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
 }
 
 .kpi-value {
@@ -810,11 +806,21 @@ export default {
   background: #10b981;
 }
 
+/* minmax(0, 1fr) lets a column shrink below its content width. Plain 1fr would
+   keep the min-content size and push the grid wider than the main column. */
 .charts-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.25rem;
-  margin-bottom: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+/* With the sidebar taking 240px, two chart columns get cramped below about 1200px */
+@media (max-width: 1200px) {
+  .charts-grid,
+  .order-health-container {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .chart-card.full-width {
@@ -860,7 +866,7 @@ export default {
 /* Order Health Dashboard Styles */
 .order-health-container {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1.5rem;
   align-items: center;
   padding: 1rem;
@@ -885,8 +891,6 @@ export default {
   font-size: 12px;
   fill: #64748b;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 .donut-center-value {
@@ -927,11 +931,9 @@ export default {
 }
 
 .health-metric-label {
-  font-size: 0.688rem;
+  font-size: 0.75rem;
   color: #64748b;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-weight: 500;
 }
 
 .health-metric-value {
@@ -1138,12 +1140,13 @@ export default {
 
 .task-input:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: var(--color-accent);
 }
 
+/* Was a purple gradient outside the app palette. Flat accent matches other primary actions. */
 .task-add-btn {
   padding: 0.75rem 1.5rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-accent);
   color: white;
   border: none;
   border-radius: 8px;
@@ -1203,7 +1206,7 @@ export default {
   width: 20px;
   height: 20px;
   cursor: pointer;
-  accent-color: #667eea;
+  accent-color: var(--color-accent);
 }
 
 .task-text {

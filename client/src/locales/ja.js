@@ -4,8 +4,12 @@ export default {
     overview: '概要',
     inventory: '在庫',
     orders: '注文',
+    restocking: '補充',
     finance: '財務',
     demandForecast: '需要予測',
+    reports: 'レポート',
+    collapseSidebar: 'サイドバーを閉じる',
+    expandSidebar: 'サイドバーを開く',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -112,6 +116,17 @@ export default {
     onTimeDelivery: '定時配達',
     itemsCount: '{count}件',
     quantity: '数量',
+    submitted: {
+      title: '送信済み注文',
+      empty: '送信済みの補充注文はありません',
+      orderId: '注文ID',
+      submittedOn: '送信日',
+      items: '品目',
+      totalCost: '合計コスト',
+      leadTime: 'リードタイム',
+      expectedDelivery: '予定配達日',
+      days: '{count}日'
+    },
     table: {
       orderNumber: '注文番号',
       orderId: '注文ID',
@@ -186,6 +201,33 @@ export default {
       trend: 'トレンド',
       period: '期間'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充',
+    description: '予算を設定し、需要予測との差が最も大きい品目を補充します',
+    budget: '利用可能な予算',
+    budgetSlider: '予算スライダー',
+    totalCost: '合計コスト',
+    remaining: '残りの予算',
+    recommended: '推奨品目',
+    empty: 'この予算で購入できる品目はありません。予算を増やすと推奨が表示されます。',
+    placeOrder: '注文する',
+    placing: '注文中...',
+    success: '注文しました。注文タブの「送信済み注文」に表示されます。',
+    loadError: '推奨の読み込みに失敗しました',
+    table: {
+      sku: 'SKU',
+      name: '品名',
+      currentStock: '現在の在庫',
+      forecastedDemand: '予測需要',
+      quantity: '発注数量',
+      unitCost: '単価',
+      lineCost: '明細金額',
+      leadTime: 'リードタイム'
+    },
+    days: '{count}日'
   },
 
   // Filters
