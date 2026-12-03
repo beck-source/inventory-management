@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 from pydantic import BaseModel
-from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
+from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders, restocking_catalog
 
 app = FastAPI(title="Factory Inventory Management System")
 
@@ -178,6 +178,55 @@ def get_backlog():
         item_dict["has_purchase_order"] = has_po
         result.append(item_dict)
     return result
+
+@app.get("/api/restocking/recommendations")
+def get_restocking_recommendations(budget: float = 0):
+    """Recommend forecast SKUs to restock within a budget, largest demand gap first"""
+    if budget < 0:
+        raise HTTPException(status_code=400, detail="Budget must be non-negative")
+
+    catalog = {entry["sku"]: entry for entry in restocking_catalog}
+
+    candidates = []
+    for forecast in demand_forecasts:
+        entry = catalog.get(forecast["item_sku"])
+        if not entry:
+            continue
+        # Gap = forecast demand not covered by stock on hand. Items with no gap
+        # are not recommended, since restocking them would not meet any demand.
+        gap = forecast["forecasted_demand"] - entry["current_stock"]
+        if gap <= 0:
+            continue
+        candidates.append({
+            "sku": forecast["item_sku"],
+            "name": forecast["item_name"],
+            "forecasted_demand": forecast["forecasted_demand"],
+            "current_stock": entry["current_stock"],
+            "demand_gap": gap,
+            "unit_cost": entry["unit_cost"],
+            "lead_time_days": entry["lead_time_days"],
+        })
+
+    # Largest gap first. Greedy fill: an item too expensive for the remaining
+    # budget is skipped, not stopping the loop, so cheaper lower-ranked items
+    # can still use the leftover money.
+    candidates.sort(key=lambda c: c["demand_gap"], reverse=True)
+    remaining = budget
+    recommendations = []
+    for c in candidates:
+        # Buy the full gap, not a partial amount, so the recommendation meets the forecast.
+        cost = round(c["demand_gap"] * c["unit_cost"], 2)
+        if cost > remaining:
+            continue
+        remaining = round(remaining - cost, 2)
+        recommendations.append({**c, "quantity": c["demand_gap"], "line_cost": cost})
+
+    return {
+        "budget": budget,
+        "total_cost": round(budget - remaining, 2),
+        "remaining_budget": remaining,
+        "recommendations": recommendations,
+    }
 
 @app.get("/api/dashboard/summary")
 def get_dashboard_summary(

@@ -1,0 +1,65 @@
+[
+  {
+    "sku": "WDG-001",
+    "name": "Industrial Widget Type A",
+    "unit_cost": 12.5,
+    "current_stock": 120,
+    "lead_time_days": 10
+  },
+  {
+    "sku": "BRG-102",
+    "name": "Steel Bearing Assembly",
+    "unit_cost": 8.75,
+    "current_stock": 180,
+    "lead_time_days": 7
+  },
+  {
+    "sku": "GSK-203",
+    "name": "High-Temperature Gasket",
+    "unit_cost": 3.2,
+    "current_stock": 350,
+    "lead_time_days": 8
+  },
+  {
+    "sku": "MTR-304",
+    "name": "Electric Motor 5HP",
+    "unit_cost": 64.0,
+    "current_stock": 60,
+    "lead_time_days": 14
+  },
+  {
+    "sku": "FLT-405",
+    "name": "Oil Filter Cartridge",
+    "unit_cost": 6.4,
+    "current_stock": 500,
+    "lead_time_days": 9
+  },
+  {
+    "sku": "VLV-506",
+    "name": "Pressure Relief Valve",
+    "unit_cost": 22.1,
+    "current_stock": 95,
+    "lead_time_days": 12
+  },
+  {
+    "sku": "PSU-501",
+    "name": "5V 10A Switching Power Supply",
+    "unit_cost": 18.99,
+    "current_stock": 420,
+    "lead_time_days": 10
+  },
+  {
+    "sku": "SNR-420",
+    "name": "Temperature Sensor Module",
+    "unit_cost": 15.75,
+    "current_stock": 40,
+    "lead_time_days": 11
+  },
+  {
+    "sku": "CTL-330",
+    "name": "Logic Controller Board",
+    "unit_cost": 41.0,
+    "current_stock": 30,
+    "lead_time_days": 13
+  }
+]
