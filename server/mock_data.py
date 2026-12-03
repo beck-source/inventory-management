@@ -35,5 +35,17 @@ recent_transactions = load_json_file('transactions.json')
 # Load purchase orders
 purchase_orders = load_json_file('purchase_orders.json')
 
+# Unit prices for forecast SKUs that have no inventory record.
+# Copied from the product catalog in generate_data.py. Inventory unit_cost takes precedence.
+# SNR-420 and CTL-330 have no price in either source, so they are not restockable.
+PRODUCT_CATALOG_UNIT_COSTS = {
+    'WDG-001': 24.99,
+    'BRG-102': 89.50,
+    'GSK-203': 12.75,
+    'MTR-304': 445.00,
+    'FLT-405': 8.25,
+    'VLV-506': 156.00,
+}
+
 # All data is now loaded from JSON files in the data/ directory
 # This allows for easier maintenance and updates of the sample data
