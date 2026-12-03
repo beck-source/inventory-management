@@ -2,7 +2,7 @@
 name: security-auditor
 description: Fast security review focusing on critical vulnerabilities in changed files
 tools: Read, Grep, Glob
-model: haiku
+model: opus
 color: blue
 ---
 

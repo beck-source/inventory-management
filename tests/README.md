@@ -10,47 +10,49 @@ tests/
 ├── backend/            # Backend API tests
 │   ├── conftest.py     # Test fixtures and configuration
 │   ├── test_inventory.py      # Inventory endpoint tests (10 tests)
-│   ├── test_orders.py         # Orders endpoint tests (15 tests)
 │   ├── test_dashboard.py      # Dashboard endpoint tests (13 tests)
-│   └── test_misc_endpoints.py # Demand, backlog, spending tests (13 tests)
+│   ├── test_misc_endpoints.py # Demand, backlog, spending, root tests (17 tests)
+│   └── test_restocking.py     # Restocking recommendation and order tests (19 tests)
 └── README.md           # This file
 ```
 
 ## Running Tests
 
+`tests/` has no Python project of its own, so each command uses `--project ../server` to run pytest in the server's environment (install it first with `uv sync` in `server/`).
+
 ### Run all tests
 ```bash
 cd tests
-uv run pytest -v
+uv run --project ../server pytest -v
 ```
 
 ### Run specific test file
 ```bash
 cd tests
-uv run pytest backend/test_inventory.py -v
+uv run --project ../server pytest backend/test_inventory.py -v
 ```
 
 ### Run specific test class
 ```bash
 cd tests
-uv run pytest backend/test_inventory.py::TestInventoryEndpoints -v
+uv run --project ../server pytest backend/test_inventory.py::TestInventoryEndpoints -v
 ```
 
 ### Run specific test
 ```bash
 cd tests
-uv run pytest backend/test_inventory.py::TestInventoryEndpoints::test_get_all_inventory -v
+uv run --project ../server pytest backend/test_inventory.py::TestInventoryEndpoints::test_get_all_inventory -v
 ```
 
 ### Run with coverage (requires pytest-cov)
 ```bash
 cd tests
-uv run pytest --cov=../server --cov-report=html
+uv run --project ../server pytest --cov=../server --cov-report=html
 ```
 
 ## Test Coverage
 
-**Total: 51 tests** covering all API endpoints:
+**Total: 59 tests** covering all API endpoints:
 
 ### Inventory Endpoints (10 tests)
 - ✓ Get all inventory items
@@ -62,18 +64,6 @@ uv run pytest --cov=../server --cov-report=html
 - ✓ Validate field structure
 - ✓ Validate data types
 
-### Orders Endpoints (15 tests)
-- ✓ Get all orders
-- ✓ Filter by warehouse, category, status
-- ✓ Filter by month and quarter
-- ✓ Multiple filter combinations
-- ✓ Get specific order by ID
-- ✓ Handle non-existent orders (404)
-- ✓ Validate order items structure
-- ✓ Validate status values
-- ✓ Validate date formats
-- ✓ Validate total value calculations
-
 ### Dashboard Endpoints (13 tests)
 - ✓ Get dashboard summary
 - ✓ Validate data types and non-negative values
@@ -84,11 +74,13 @@ uv run pytest --cov=../server --cov-report=html
   - Low stock items calculation
   - Total inventory value calculation
 
-### Miscellaneous Endpoints (13 tests)
-- **Demand Forecasts (3 tests)**
+### Miscellaneous Endpoints (17 tests)
+- **Demand Forecasts (5 tests)**
   - ✓ Get demand forecasts
   - ✓ Validate trend values
   - ✓ Validate non-negative values
+  - ✓ Stable-demand items have small changes
+  - ✓ Newly added demand items are present
 
 - **Backlog Items (4 tests)**
   - ✓ Get backlog items
@@ -96,15 +88,39 @@ uv run pytest --cov=../server --cov-report=html
   - ✓ Validate quantity logic
   - ✓ Validate days delayed
 
-- **Spending Data (4 tests)**
+- **Spending Data (6 tests)**
   - ✓ Get spending summary
   - ✓ Get monthly spending
+  - ✓ Monthly spending includes all cost categories
+  - ✓ Monthly spending varies across months
   - ✓ Get category spending
   - ✓ Get recent transactions
 
 - **Root Endpoint (2 tests)**
   - ✓ API info endpoint
   - ✓ Validate response structure
+
+### Restocking Endpoints (19 tests)
+- **Recommendations (10 tests)**
+  - ✓ Response structure
+  - ✓ Total never exceeds budget
+  - ✓ Line totals and total cost calculations
+  - ✓ Prices and lead times match forecast data
+  - ✓ Flat or decreasing items excluded
+  - ✓ Quantity never exceeds demand gap
+  - ✓ Large budget fills every gap
+  - ✓ Highest-growth item ranked first
+  - ✓ Zero budget returns no items
+  - ✓ Budget required and non-negative (422)
+
+- **Orders (9 tests)**
+  - ✓ Empty list initially
+  - ✓ Create order with server-side pricing
+  - ✓ Lead time is slowest item, sets expected delivery
+  - ✓ Orders listed newest first
+  - ✓ Client-supplied prices ignored
+  - ✓ Over-budget, unknown SKU, duplicate SKU rejected (400)
+  - ✓ Empty order and zero quantity rejected (422)
 
 ## Test Features
 
@@ -117,7 +133,7 @@ uv run pytest --cov=../server --cov-report=html
 
 ## Dependencies
 
-Tests require the following packages (automatically installed with `uv sync`):
+Tests require the following packages (installed by running `uv sync` in `server/`):
 - pytest >= 8.0.0
 - pytest-asyncio >= 0.23.0
 - httpx >= 0.27.0
@@ -150,7 +166,7 @@ To integrate with CI/CD pipelines:
 - name: Run API Tests
   run: |
     cd tests
-    uv run pytest -v --tb=short
+    uv run --project ../server pytest -v --tb=short
 ```
 
 ## Notes
@@ -158,4 +174,4 @@ To integrate with CI/CD pipelines:
 - All tests use in-memory mock data (no database required)
 - Tests are independent and can run in any order
 - FastAPI TestClient handles app lifecycle automatically
-- Tests run in ~0.13 seconds
+- The full suite runs in under a second

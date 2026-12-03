@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -126,6 +127,25 @@ export default {
       status: 'ステータス',
       expectedDelivery: '予定配達日',
       actualDelivery: '実際の配達日'
+    },
+    submitted: {
+      title: '提出済み発注',
+      filterNote: '補充発注は倉庫やカテゴリに紐づかないため、グローバルフィルターは適用されません。',
+      empty: '提出済みの補充発注はまだありません。',
+      loadError: '提出済み発注の読み込みに失敗しました',
+      leadTimeDays: '{days}日',
+      table: {
+        orderNumber: '発注番号',
+        submittedDate: '提出日',
+        items: '品目',
+        totalCost: '合計費用',
+        leadTime: 'リードタイム',
+        expectedDelivery: '納品予定日',
+        status: 'ステータス'
+      },
+      statuses: {
+        submitted: '提出済み'
+      }
     }
   },
 
@@ -175,6 +195,7 @@ export default {
     stableDemand: '需要安定',
     decreasingDemand: '需要減少',
     itemsCount: '{count}件',
+    itemsCountOne: '{count}件',
     more: 'さらに...',
     demandForecasts: '需要予測',
     table: {
@@ -186,6 +207,43 @@ export default {
       trend: 'トレンド',
       period: '期間'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '予算を設定すると、需要予測に基づく補充推奨が表示されます',
+    budgetLabel: '補充予算',
+    budgetHint: 'すべての需要ギャップを補充する費用は {amount} です',
+    summary: {
+      budget: '予算',
+      recommendedTotal: '推奨合計',
+      remainingBudget: '残り予算',
+      items: '品目数',
+      leadTime: '推定リードタイム',
+      leadTimeDays: '{days}日'
+    },
+    recommendations: '推奨品目',
+    updating: '更新中...',
+    empty: '選択した予算では推奨品目を購入できません。予算を増やすと推奨が表示されます。',
+    loadError: '補充推奨の読み込みに失敗しました',
+    table: {
+      sku: 'SKU',
+      itemName: '品目名',
+      trend: 'トレンド',
+      demandGap: '需要ギャップ',
+      quantity: '推奨数量',
+      unitCost: '単価',
+      lineTotal: '小計',
+      leadTime: 'リードタイム（日）'
+    },
+    partialOfGap: '{quantity} / {gap}',
+    placeOrder: '発注する',
+    placingOrder: '発注中...',
+    orderPlaced: '発注 {orderNumber} を提出しました。',
+    expectedDelivery: '納品予定日: {date}',
+    viewOrders: '注文ページで確認',
+    orderError: '発注に失敗しました'
   },
 
   // Filters
