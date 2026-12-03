@@ -29,6 +29,40 @@
 
       <div class="card">
         <div class="card-header">
+          <h3 class="card-title">{{ t('restocking.submittedOrders.title') }} ({{ restockOrders.length }})</h3>
+        </div>
+        <div v-if="restockError" class="error">{{ restockError }}</div>
+        <div v-else-if="restockOrders.length === 0" class="restock-empty">{{ t('restocking.submittedOrders.empty') }}</div>
+        <div v-else class="table-container">
+          <table class="restock-table">
+            <thead>
+              <tr>
+                <th>{{ t('restocking.submittedOrders.orderId') }}</th>
+                <th>{{ t('restocking.submittedOrders.submitted') }}</th>
+                <th>{{ t('restocking.submittedOrders.items') }}</th>
+                <th class="restock-num">{{ t('restocking.submittedOrders.total') }}</th>
+                <th class="restock-num">{{ t('restocking.submittedOrders.leadTime') }}</th>
+                <th>{{ t('restocking.submittedOrders.expectedDelivery') }}</th>
+                <th>{{ t('restocking.submittedOrders.status') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="ro in restockOrders" :key="ro.id">
+                <td><strong>{{ ro.id }}</strong></td>
+                <td>{{ formatDate(ro.submitted_at) }}</td>
+                <td>{{ t('orders.itemsCount', { count: ro.items.length }) }}</td>
+                <td class="restock-num"><strong>{{ formatCurrency(ro.total_cost) }}</strong></td>
+                <td class="restock-num">{{ t('restocking.days', { count: ro.lead_time_days }) }}</td>
+                <td>{{ formatDate(ro.expected_delivery) }}</td>
+                <td><span class="badge info">{{ restockStatusLabel(ro.status) }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
           <h3 class="card-title">{{ t('orders.allOrders') }} ({{ orders.length }})</h3>
         </div>
         <div class="table-container">
@@ -83,6 +117,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrency as formatCurrencyUtil } from '../utils/currency'
 
 export default {
   name: 'Orders',
@@ -95,6 +130,8 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    const restockOrders = ref([])
+    const restockError = ref(null)
 
     // Use shared filters
     const {
@@ -124,6 +161,22 @@ export default {
       }
     }
 
+    const loadRestockOrders = async () => {
+      try {
+        restockError.value = null
+        restockOrders.value = await api.getRestockingOrders()
+      } catch (err) {
+        restockError.value = t('restocking.submittedOrders.loadError')
+        console.error('Failed to load restocking orders:', err)
+      }
+    }
+
+    const formatCurrency = (value) => formatCurrencyUtil(value, currentCurrency.value)
+
+    const restockStatusLabel = (status) => {
+      return status === 'Submitted' ? t('restocking.submittedOrders.submittedStatus') : status
+    }
+
     // Watch for filter changes and reload data
     watch([selectedPeriod, selectedLocation, selectedCategory, selectedStatus], () => {
       loadOrders()
@@ -146,6 +199,7 @@ export default {
     const formatDate = (dateString) => {
       const { currentLocale } = useI18n()
       const locale = currentLocale.value === 'ja' ? 'ja-JP' : 'en-US'
+      if (isNaN(new Date(dateString).getTime())) return '-'
       return new Date(dateString).toLocaleDateString(locale, {
         year: 'numeric',
         month: 'short',
@@ -153,13 +207,20 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    onMounted(() => {
+      loadOrders()
+      loadRestockOrders()
+    })
 
     return {
       t,
       loading,
       error,
       orders,
+      restockOrders,
+      restockError,
+      formatCurrency,
+      restockStatusLabel,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
@@ -172,6 +233,17 @@ export default {
 </script>
 
 <style scoped>
+.restock-num {
+  text-align: right;
+}
+
+.restock-empty {
+  text-align: center;
+  padding: var(--space-6) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+}
+
 /* Fixed table layout to prevent column shifting */
 .orders-table {
   table-layout: fixed;

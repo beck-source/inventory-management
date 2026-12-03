@@ -519,7 +519,8 @@ export default {
 
 .chart-legend {
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
   font-size: 0.875rem;
 }
 
@@ -614,6 +615,7 @@ export default {
 }
 
 .bar-chart {
+  overflow-x: auto;
   display: flex;
   gap: 1.5rem;
   height: 350px;
@@ -631,6 +633,7 @@ export default {
 
 .chart-area {
   flex: 1;
+  min-width: 420px;
   display: flex;
   align-items: flex-end;
   justify-content: space-around;
@@ -694,8 +697,8 @@ export default {
 
 .two-column-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
-  gap: 1.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(450px, 100%), 1fr));
+  gap: var(--space-6);
 }
 
 .category-list {
