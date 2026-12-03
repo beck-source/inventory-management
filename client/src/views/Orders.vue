@@ -5,6 +5,50 @@
       <p>{{ t('orders.description') }}</p>
     </div>
 
+    <div class="card submitted-card">
+      <div class="card-header">
+        <h3 class="card-title">{{ t('orders.submitted.title') }} ({{ restockOrders.length }})</h3>
+      </div>
+      <div v-if="restockError" class="error">{{ restockError }}</div>
+      <div v-else-if="restockOrders.length === 0" class="submitted-empty">{{ t('orders.submitted.empty') }}</div>
+      <div v-else class="table-container">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th class="col-order-number">{{ t('orders.submitted.orderNumber') }}</th>
+              <th class="col-date">{{ t('orders.submitted.submittedDate') }}</th>
+              <th class="col-items">{{ t('orders.submitted.items') }}</th>
+              <th class="col-value">{{ t('orders.submitted.totalCost') }}</th>
+              <th class="col-date">{{ t('orders.submitted.leadTime') }}</th>
+              <th class="col-date">{{ t('orders.submitted.expectedDelivery') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="ro in restockOrders" :key="ro.id">
+              <td class="col-order-number"><strong>{{ ro.order_number }}</strong></td>
+              <td class="col-date">{{ formatDate(ro.submitted_at) }}</td>
+              <td class="col-items">
+                <details class="items-details">
+                  <summary class="items-summary">
+                    {{ t('orders.itemsCount', { count: ro.items.length }) }}
+                  </summary>
+                  <div class="items-dropdown">
+                    <div v-for="line in ro.items" :key="line.item_sku" class="item-entry">
+                      <span class="item-name">{{ line.item_name }}</span>
+                      <span class="item-meta">{{ line.item_sku }} - {{ t('orders.quantity') }}: {{ line.quantity }} @ {{ formatMoney(line.unit_cost) }}</span>
+                    </div>
+                  </div>
+                </details>
+              </td>
+              <td class="col-value"><strong>{{ formatMoney(ro.total_cost) }}</strong></td>
+              <td class="col-date">{{ ro.lead_time_days }}</td>
+              <td class="col-date">{{ formatDate(ro.expected_delivery) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
@@ -83,6 +127,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrency } from '../utils/currency'
 
 export default {
   name: 'Orders',
@@ -95,6 +140,20 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    const restockOrders = ref([])
+    const restockError = ref(null)
+
+    const formatMoney = (amount) => formatCurrency(amount, currentCurrency.value)
+
+    // Separate from loadOrders so a failure here never blanks the main orders table.
+    const loadRestockOrders = async () => {
+      try {
+        restockError.value = null
+        restockOrders.value = await api.getRestockOrders()
+      } catch (err) {
+        restockError.value = t('orders.submitted.loadFailed')
+      }
+    }
 
     // Use shared filters
     const {
@@ -153,13 +212,20 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    // Mounted runs on every visit because the router recreates the view on navigation.
+    onMounted(() => {
+      loadRestockOrders()
+      loadOrders()
+    })
 
     return {
       t,
       loading,
       error,
       orders,
+      restockOrders,
+      restockError,
+      formatMoney,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
@@ -172,6 +238,16 @@ export default {
 </script>
 
 <style scoped>
+.submitted-card {
+  margin-bottom: 1.5rem;
+}
+
+.submitted-empty {
+  padding: 2rem;
+  text-align: center;
+  color: #64748b;
+}
+
 /* Fixed table layout to prevent column shifting */
 .orders-table {
   table-layout: fixed;
