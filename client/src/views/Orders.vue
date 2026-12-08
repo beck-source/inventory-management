@@ -74,6 +74,50 @@
           </table>
         </div>
       </div>
+
+      <div class="card submitted-orders">
+        <div class="card-header">
+          <h3 class="card-title">Submitted Orders ({{ restockOrders.length }})</h3>
+        </div>
+        <div v-if="restockError" class="error">{{ restockError }}</div>
+        <div v-else-if="restockOrders.length === 0" class="empty-restock">No submitted orders yet.</div>
+        <div v-else class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Items</th>
+                <th>Total Cost</th>
+                <th>Submitted</th>
+                <th>Lead Time</th>
+                <th>Expected Delivery</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="ro in restockOrders" :key="ro.id">
+                <td><strong>{{ ro.id }}</strong></td>
+                <td>
+                  <details class="items-details">
+                    <summary class="items-summary">{{ ro.items.length }} items</summary>
+                    <div class="items-dropdown">
+                      <div v-for="it in ro.items" :key="it.sku" class="item-entry">
+                        <span class="item-name">{{ it.name || it.sku }}</span>
+                        <span class="item-meta">{{ it.sku }} - Qty: {{ it.quantity }}</span>
+                      </div>
+                    </div>
+                  </details>
+                </td>
+                <td><strong>${{ Number(ro.total_cost).toLocaleString('en-US') }}</strong></td>
+                <td>{{ formatDate(ro.submitted_date) }}</td>
+                <td>{{ ro.lead_time_days }} days</td>
+                <td>{{ formatDate(ro.expected_delivery_date) }}</td>
+                <td><span class="badge info">{{ ro.status }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -153,9 +197,26 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    // Restock orders are independent of the filters; failures are shown only in
+    // their own section so they never break the main orders view.
+    const restockOrders = ref([])
+    const restockError = ref(null)
+    const loadRestockOrders = async () => {
+      try {
+        restockOrders.value = await api.getRestockOrders()
+      } catch (err) {
+        restockError.value = 'Failed to load submitted orders: ' + err.message
+      }
+    }
+
+    onMounted(() => {
+      loadOrders()
+      loadRestockOrders()
+    })
 
     return {
+      restockOrders,
+      restockError,
       t,
       loading,
       error,
@@ -172,6 +233,16 @@ export default {
 </script>
 
 <style scoped>
+.submitted-orders {
+  margin-top: 1.5rem;
+}
+
+.empty-restock {
+  padding: 1.5rem;
+  text-align: center;
+  color: #64748b;
+}
+
 /* Fixed table layout to prevent column shifting */
 .orders-table {
   table-layout: fixed;
