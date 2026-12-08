@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -106,6 +107,12 @@ export default {
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
+    submittedOrders: '提出済み注文',
+    submittedEmpty: '提出済みの補充注文はまだありません。',
+    submittedFailed: '提出済み注文の読み込みに失敗しました',
+    submittedDate: '提出日',
+    leadTime: 'リードタイム',
+    leadTimeDays: '{count}日',
     totalOrders: '総注文数',
     totalRevenue: '総収益',
     avgOrderValue: '平均注文額',
@@ -126,6 +133,43 @@ export default {
       status: 'ステータス',
       expectedDelivery: '予定配達日',
       actualDelivery: '実際の配達日'
+    }
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充',
+    description: '予算内で、需要予測の不足数が大きい順に補充購入を計画します',
+    budget: '予算',
+    budgetAria: '補充予算',
+    recommendedItems: '推奨品目',
+    selectAll: 'すべて選択',
+    selectItem: '{sku}を選択',
+    empty: 'この予算で推奨される品目はありません。予算を増やすか、倉庫とカテゴリのフィルターを調整してください。',
+    placeOrder: '注文する',
+    placingOrder: '注文中...',
+    orderSuccess: '注文 {orderNumber} を受け付けました。リードタイム: {days}日',
+    viewOrders: '注文を表示',
+    orderFailed: '注文に失敗しました',
+    loadFailed: '推奨の読み込みに失敗しました',
+    summary: {
+      itemsSelected: '選択品目数',
+      totalCost: '合計コスト',
+      budgetRemaining: '残予算',
+      longestLeadTime: '最長リードタイム'
+    },
+    days: '{count}日',
+    table: {
+      sku: 'SKU',
+      name: '名称',
+      warehouse: '倉庫',
+      category: 'カテゴリ',
+      onHand: '在庫数',
+      forecastedDemand: '予測需要',
+      quantity: '数量',
+      unitCost: '単価',
+      lineTotal: '小計',
+      leadTime: 'リードタイム(日)'
     }
   },
 
@@ -200,6 +244,7 @@ export default {
 
   // Statuses
   status: {
+    submitted: '提出済み',
     delivered: '配達済み',
     shipped: '出荷済み',
     processing: '処理中',
