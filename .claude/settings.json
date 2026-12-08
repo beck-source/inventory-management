@@ -20,7 +20,13 @@
       "Read(//tmp/**)",
       "Bash(pkill -f \"ms-playwright\")",
       "Bash(pkill -f \"chrome\")",
-      "Bash(git add *)"
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git remote *)",
+      "Bash(git fetch *)",
+      "Bash(git push *)",
+      "Bash(gh auth *)",
+      "mcp__github__get_file_contents"
     ],
     "additionalDirectories": [
       "/home/ubuntu/inventory-management/docs"
