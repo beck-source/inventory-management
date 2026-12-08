@@ -7,6 +7,7 @@ export default {
     finance: "Finance",
     demandForecast: "Demand Forecast",
     restocking: "Restocking",
+    reports: "Reports",
     companyName: "Catalyst Components",
     subtitle: "Inventory Management System",
   },
@@ -63,7 +64,11 @@ export default {
       priority: "Priority",
       unitsShort: "units short",
       days: "days",
+      actions: "Actions",
+      createPO: "Create PO",
+      viewPO: "View PO",
     },
+    loadFailed: "Failed to load dashboard data: {message}",
     topProducts: {
       title: "Top Products by Revenue",
       sku: "SKU",
@@ -112,6 +117,7 @@ export default {
   orders: {
     title: "Orders",
     description: "View and manage customer orders",
+    loadFailed: "Failed to load orders: {message}",
     allOrders: "All Orders",
     totalOrders: "Total Orders",
     totalRevenue: "Total Revenue",
@@ -150,7 +156,7 @@ export default {
     plannedSpend: "Planned Spend",
     remaining: "Remaining",
     budgetLabel: "Restocking budget",
-    recommendations: "Recommended Purchases",
+    recommendations: "Recommended Purchases ({count})",
     placeOrder: "Place Order",
     placing: "Placing order...",
     noItems: "No items can be recommended within this budget.",
@@ -212,6 +218,7 @@ export default {
   demand: {
     title: "Demand Forecast",
     description: "Analyze demand trends and forecasts",
+    loadFailed: "Failed to load demand forecasts: {message}",
     increasingDemand: "Increasing Demand",
     stableDemand: "Stable Demand",
     decreasingDemand: "Decreasing Demand",
@@ -263,6 +270,21 @@ export default {
     high: "High",
     medium: "Medium",
     low: "Low",
+  },
+
+  // Backlog view
+  backlog: {
+    title: "Backlog Management",
+    subtitle: "Track and resolve inventory shortages",
+    loading: "Loading backlog...",
+    loadFailed: "Failed to load backlog: {message}",
+    highPriority: "High Priority",
+    mediumPriority: "Medium Priority",
+    lowPriority: "Low Priority",
+    totalItems: "Total Backlog Items",
+    itemsTitle: "Backlog Items",
+    noItems: "No backlog items - all orders can be fulfilled!",
+    days: "{n} days",
   },
 
   // Categories
@@ -351,6 +373,29 @@ export default {
     english: "English",
     japanese: "Japanese",
     selectLanguage: "Select Language",
+  },
+
+  // Reports
+  reports: {
+    title: "Performance Reports",
+    description: "View quarterly performance metrics and monthly trends",
+    loading: "Loading reports...",
+    loadError: "Failed to load reports: {message}",
+    quarterlyPerformance: "Quarterly Performance",
+    quarter: "Quarter",
+    fulfillmentRate: "Fulfillment Rate",
+    monthlyRevenueTrend: "Monthly Revenue Trend",
+    momAnalysis: "Month-over-Month Analysis",
+    month: "Month",
+    revenue: "Revenue",
+    change: "Change",
+    growthRate: "Growth Rate",
+    notAvailable: "N/A",
+    monthLabel: "{month} {year}",
+    totalRevenueYtd: "Total Revenue (YTD)",
+    avgMonthlyRevenue: "Avg Monthly Revenue",
+    totalOrdersYtd: "Total Orders (YTD)",
+    bestQuarter: "Best Performing Quarter",
   },
 
   // Common

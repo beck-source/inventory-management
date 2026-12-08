@@ -104,7 +104,7 @@
                     </summary>
                     <div class="items-dropdown">
                       <div v-for="item in order.items" :key="item.sku" class="item-entry">
-                        <span class="item-name">{{ item.item_name }}</span>
+                        <span class="item-name">{{ translateProductName(item.item_name) }}</span>
                         <span class="item-meta">{{ t('orders.quantity') }}: {{ item.quantity }} @ {{ currencySymbol }}{{ item.unit_cost }}</span>
                       </div>
                     </div>
@@ -168,7 +168,7 @@ export default {
           return dateA - dateB
         })
       } catch (err) {
-        error.value = 'Failed to load orders: ' + err.message
+        error.value = t('orders.loadFailed', { message: err.message })
       } finally {
         loading.value = false
       }

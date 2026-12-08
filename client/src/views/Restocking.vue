@@ -42,7 +42,7 @@
 
       <div class="card">
         <div class="card-header header-row">
-          <h3 class="card-title">{{ t('restocking.recommendations') }} ({{ items.length }})</h3>
+          <h3 class="card-title">{{ t('restocking.recommendations', { count: items.length }) }}</h3>
           <button
             type="button"
             class="btn-primary"
