@@ -280,7 +280,7 @@ server/
 ## Quick Reference
 
 **Start server:** `uv run python main.py`
-**API docs:** http://localhost:8001/docs
-**Run tests:** `cd ../tests && uv run pytest backend/ -v`
+**API docs:** http://localhost:8002/docs
+**Run tests:** `uv run pytest ../tests/backend -v` (run from `server/` — `tests/` has no `pyproject.toml` of its own, so `uv run pytest` fails if run from there)
 **Add endpoint:** Define model → Add route → Write tests
 **Add filter:** Add query param → Check 'all' value → Filter data

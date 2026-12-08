@@ -74,6 +74,47 @@
           </table>
         </div>
       </div>
+
+      <!-- Submitted Orders Section (from Restocking tab) -->
+      <div class="card submitted-orders-card" v-if="submittedOrders.length > 0">
+        <div class="card-header">
+          <h3 class="card-title">Submitted Orders (From Restocking) ({{ submittedOrders.length }})</h3>
+        </div>
+        <div class="table-container">
+          <table class="submitted-orders-table">
+            <thead>
+              <tr>
+                <th class="col-po-number">PO Number</th>
+                <th class="col-sku">SKU</th>
+                <th class="col-item-name">Item Name</th>
+                <th class="col-qty">Quantity</th>
+                <th class="col-unit-cost">Unit Cost</th>
+                <th class="col-total">Total</th>
+                <th class="col-supplier">Supplier</th>
+                <th class="col-delivery">Expected Delivery</th>
+                <th class="col-lead-time">Lead Time</th>
+                <th class="col-status">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="po in submittedOrders" :key="po.id">
+                <td class="col-po-number"><strong>{{ po.id }}</strong></td>
+                <td class="col-sku">{{ po.item_sku }}</td>
+                <td class="col-item-name">{{ po.item_name }}</td>
+                <td class="col-qty">{{ po.quantity }}</td>
+                <td class="col-unit-cost">{{ currencySymbol }}{{ po.unit_cost.toFixed(2) }}</td>
+                <td class="col-total"><strong>{{ currencySymbol }}{{ (po.quantity * po.unit_cost).toFixed(2) }}</strong></td>
+                <td class="col-supplier">{{ po.supplier_name }}</td>
+                <td class="col-delivery">{{ formatDate(po.expected_delivery_date) }}</td>
+                <td class="col-lead-time">{{ calculateDaysUntilDelivery(po.expected_delivery_date) }} days</td>
+                <td class="col-status">
+                  <span :class="['badge', 'submitted']">{{ po.status }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -95,6 +136,7 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    const submittedOrders = ref([])
 
     // Use shared filters
     const {
@@ -121,6 +163,21 @@ export default {
         error.value = 'Failed to load orders: ' + err.message
       } finally {
         loading.value = false
+      }
+    }
+
+    const loadSubmittedOrders = async () => {
+      try {
+        const pos = await api.getAllPurchaseOrders()
+        // Sort by created_date descending (newest first)
+        submittedOrders.value = pos.sort((a, b) => {
+          const dateA = new Date(a.created_date)
+          const dateB = new Date(b.created_date)
+          return dateB - dateA
+        })
+      } catch (err) {
+        console.error('Failed to load submitted orders:', err)
+        // Don't set error, just silently fail for submitted orders
       }
     }
 
@@ -153,16 +210,33 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    const calculateDaysUntilDelivery = (dateString) => {
+      if (!dateString) return '?'
+      try {
+        const deliveryDate = new Date(dateString)
+        const today = new Date()
+        const days = Math.ceil((deliveryDate - today) / (1000 * 60 * 60 * 24))
+        return Math.max(days, 0)
+      } catch {
+        return '?'
+      }
+    }
+
+    onMounted(() => {
+      loadOrders()
+      loadSubmittedOrders()
+    })
 
     return {
       t,
       loading,
       error,
       orders,
+      submittedOrders,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
+      calculateDaysUntilDelivery,
       currencySymbol,
       translateProductName,
       translateCustomerName
@@ -275,5 +349,57 @@ export default {
 .item-meta {
   font-size: 0.813rem;
   color: #64748b;
+}
+
+/* Submitted Orders (from Restocking tab) */
+.submitted-orders-card {
+  border-top: 4px solid #8b5cf6;
+  margin-top: 30px;
+}
+
+.submitted-orders-table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.col-po-number {
+  width: 100px;
+}
+
+.col-sku {
+  width: 80px;
+}
+
+.col-item-name {
+  width: 120px;
+}
+
+.col-qty {
+  width: 80px;
+}
+
+.col-unit-cost {
+  width: 90px;
+}
+
+.col-total {
+  width: 100px;
+}
+
+.col-supplier {
+  width: 120px;
+}
+
+.col-delivery {
+  width: 120px;
+}
+
+.col-lead-time {
+  width: 100px;
+}
+
+.badge.submitted {
+  background-color: #dbeafe;
+  color: #1e40af;
 }
 </style>

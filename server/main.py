@@ -105,6 +105,8 @@ class BacklogItem(BaseModel):
 class PurchaseOrder(BaseModel):
     id: str
     backlog_item_id: str
+    item_sku: str
+    item_name: str
     supplier_name: str
     quantity: int
     unit_cost: float
@@ -115,6 +117,8 @@ class PurchaseOrder(BaseModel):
 
 class CreatePurchaseOrderRequest(BaseModel):
     backlog_item_id: str
+    item_sku: str
+    item_name: str
     supplier_name: str
     quantity: int
     unit_cost: float
@@ -323,6 +327,8 @@ def create_purchase_order(request: CreatePurchaseOrderRequest):
     purchase_order = PurchaseOrder(
         id=po_id,
         backlog_item_id=request.backlog_item_id,
+        item_sku=request.item_sku,
+        item_name=request.item_name,
         supplier_name=request.supplier_name,
         quantity=request.quantity,
         unit_cost=request.unit_cost,
