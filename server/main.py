@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 from pydantic import BaseModel
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
+from restocking import router as restocking_router
 
 app = FastAPI(title="Factory Inventory Management System")
 
@@ -55,6 +56,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(restocking_router)
+
 # Data models
 class InventoryItem(BaseModel):
     id: str
@@ -89,6 +92,8 @@ class DemandForecast(BaseModel):
     forecasted_demand: int
     trend: str
     period: str
+    unit_cost: float
+    lead_time_days: int
 
 class BacklogItem(BaseModel):
     id: str

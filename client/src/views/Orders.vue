@@ -75,6 +75,8 @@
         </div>
       </div>
     </div>
+
+    <SubmittedOrders />
   </div>
 </template>
 
@@ -83,9 +85,11 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import SubmittedOrders from '../components/SubmittedOrders.vue'
 
 export default {
   name: 'Orders',
+  components: { SubmittedOrders },
   setup() {
     const { t, currentCurrency, translateProductName, translateCustomerName } = useI18n()
 
