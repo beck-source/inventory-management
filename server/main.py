@@ -533,6 +533,15 @@ def create_purchase_order(request: CreatePurchaseOrderRequest):
         raise HTTPException(status_code=400, detail="Quantity and unit cost must be positive")
     if not request.supplier_name.strip():
         raise HTTPException(status_code=400, detail="Supplier name is required")
+    # expected_delivery_date is a plain string in the model, so parse it here: this both
+    # rejects malformed values and lets us compare against today. The UI enforces the same
+    # rule, but API callers can bypass the form.
+    try:
+        delivery_date = date.fromisoformat(request.expected_delivery_date)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Expected delivery date must be a valid date (YYYY-MM-DD)")
+    if delivery_date < date.today():
+        raise HTTPException(status_code=400, detail="Expected delivery date cannot be in the past")
 
     po = {
         "id": f"PO-{len(purchase_orders) + 1:04d}",

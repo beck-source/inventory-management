@@ -76,7 +76,8 @@
               </div>
               <div class="form-field">
                 <label for="po-date">Expected Delivery Date</label>
-                <input id="po-date" v-model="form.expected_delivery_date" type="date" required />
+                <input id="po-date" v-model="form.expected_delivery_date" type="date" :min="today" required />
+                <div v-if="isPastDate" class="field-error">Delivery date cannot be in the past.</div>
               </div>
               <div class="form-field">
                 <label for="po-notes">Notes (optional)</label>
@@ -137,11 +138,26 @@ export default {
       return Math.max(0, props.backlogItem.quantity_needed - props.backlogItem.quantity_available)
     })
 
+    // Local calendar date as YYYY-MM-DD. toISOString() would give the UTC date, which is
+    // "yesterday"/"tomorrow" near midnight for non-UTC users and wrongly accept/reject today.
+    // YYYY-MM-DD strings compare correctly with plain string comparison.
+    const today = computed(() => {
+      const d = new Date()
+      const pad = (n) => String(n).padStart(2, '0')
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+    })
+    // The native `min` attribute is only a hint (typed or pasted values bypass it),
+    // so the same rule is enforced here and on the server.
+    const isPastDate = computed(() =>
+      !!form.expected_delivery_date && form.expected_delivery_date < today.value
+    )
+
     const isValid = computed(() =>
       form.supplier_name.length > 0 &&
       Number.isInteger(form.quantity) && form.quantity >= 1 &&
       typeof form.unit_cost === 'number' && form.unit_cost > 0 &&
-      !!form.expected_delivery_date
+      !!form.expected_delivery_date &&
+      !isPastDate.value
     )
 
     const formTotal = computed(() => (form.quantity || 0) * (form.unit_cost || 0))
@@ -233,7 +249,7 @@ export default {
 
     return {
       loading, submitting, error, purchaseOrder, form,
-      shortage, isValid, formTotal, viewTotal,
+      shortage, isValid, isPastDate, today, formTotal, viewTotal,
       submit, close, formatMoney, formatDate
     }
   }
@@ -382,6 +398,12 @@ export default {
   background: #f1f5f9;
   color: #475569;
   font-size: 0.875rem;
+}
+
+.field-error {
+  margin-top: 0.25rem;
+  color: #991b1b;
+  font-size: 0.8125rem;
 }
 
 .state-message.error {

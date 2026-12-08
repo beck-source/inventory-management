@@ -1,6 +1,8 @@
 """
 Tests for task and purchase order API endpoints.
 """
+from datetime import date, timedelta
+
 import pytest
 
 TASK_PAYLOAD = {"title": "Review shortages", "priority": "high", "dueDate": "2026-12-10"}
@@ -12,7 +14,9 @@ def _po_payload(backlog_item_id, **overrides):
         "supplier_name": "Acme Supply",
         "quantity": 100,
         "unit_cost": 12.5,
-        "expected_delivery_date": "2026-12-20",
+        # Relative to today: a hard-coded date would start failing once it passes,
+        # because the endpoint rejects past delivery dates.
+        "expected_delivery_date": (date.today() + timedelta(days=30)).isoformat(),
         "notes": "rush",
     }
     payload.update(overrides)
@@ -145,6 +149,47 @@ class TestPurchaseOrderEndpoints:
         response = client.post("/api/purchase-orders", json=_po_payload(item["id"], **overrides))
         assert response.status_code == 400
         assert "detail" in response.json()
+
+    def test_create_purchase_order_past_delivery_date(self, client):
+        """Test a delivery date before today is rejected."""
+        backlog = client.get("/api/backlog").json()
+        item = next(b for b in backlog if not b["has_purchase_order"])
+        yesterday = (date.today() - timedelta(days=1)).isoformat()
+
+        response = client.post(
+            "/api/purchase-orders",
+            json=_po_payload(item["id"], expected_delivery_date=yesterday),
+        )
+        assert response.status_code == 400
+        assert "past" in response.json()["detail"].lower()
+
+        # A rejected PO must not consume the backlog item's single PO slot
+        updated = next(b for b in client.get("/api/backlog").json() if b["id"] == item["id"])
+        assert updated["has_purchase_order"] is False
+
+    def test_create_purchase_order_delivery_date_today_allowed(self, client):
+        """Test today is the boundary: delivery today is accepted."""
+        backlog = client.get("/api/backlog").json()
+        item = next(b for b in backlog if not b["has_purchase_order"])
+
+        response = client.post(
+            "/api/purchase-orders",
+            json=_po_payload(item["id"], expected_delivery_date=date.today().isoformat()),
+        )
+        assert response.status_code == 201
+
+    @pytest.mark.parametrize("bad_date", ["not-a-date", "2026-13-45", "12/20/2026", ""])
+    def test_create_purchase_order_malformed_delivery_date(self, client, bad_date):
+        """Test malformed delivery dates are rejected with 400 rather than a server error."""
+        backlog = client.get("/api/backlog").json()
+        item = next(b for b in backlog if not b["has_purchase_order"])
+
+        response = client.post(
+            "/api/purchase-orders",
+            json=_po_payload(item["id"], expected_delivery_date=bad_date),
+        )
+        assert response.status_code == 400
+        assert "valid date" in response.json()["detail"].lower()
 
     def test_create_purchase_order_missing_fields(self, client):
         """Test missing required fields fail validation."""
