@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture - Factory Inventory Management</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --blue: #2563eb;
+    --green: #16a34a;
+    --yellow: #ca8a04;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.55;
+  }
+  header, main { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 40px; padding-bottom: 8px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  h2 { font-size: 18px; margin: 40px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 14px; margin: 0 0 6px; }
+  p { margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .small { font-size: 13px; color: var(--muted); }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+
+  /* System diagram: three tiers laid out as a row with arrows between them */
+  .tiers { display: grid; grid-template-columns: 1fr 56px 1fr 56px 1fr; align-items: stretch; }
+  .tier { border-top: 3px solid var(--blue); }
+  .tier.api { border-top-color: var(--green); }
+  .tier.data { border-top-color: var(--yellow); }
+  .tier ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
+  .tier .port { float: right; font-size: 12px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+  .arrow { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; text-align: center; }
+  .arrow b { font-size: 20px; line-height: 1; color: var(--ink); }
+
+  /* Data flow: numbered steps */
+  ol.flow { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; gap: 10px; }
+  ol.flow li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }
+  ol.flow li::before {
+    content: counter(step);
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--ink); color: #fff; font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ol.flow .step { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+  ol.flow .step strong { display: block; font-size: 14px; }
+  ol.flow .step span { font-size: 13px; color: var(--muted); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  footer { max-width: 1040px; margin: 40px auto; padding: 0 20px; font-size: 12px; color: var(--muted); }
+
+  @media (max-width: 760px) {
+    .tiers { grid-template-columns: 1fr; gap: 8px; }
+    .arrow { flex-direction: row; gap: 8px; padding: 4px 0; }
+    .arrow b { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Factory Inventory Management System</h1>
+  <p class="sub">Architecture overview: a Vue 3 single-page app talking to a FastAPI service backed by in-memory JSON data. There is no database.</p>
+</header>
+
+<main>
+  <h2>System architecture</h2>
+  <div class="tiers">
+    <div class="card tier">
+      <h3>Frontend <span class="port">:3000</span></h3>
+      <p class="small">Vue 3 SPA built with Vite.</p>
+      <ul>
+        <li>Router: Dashboard, Inventory, Orders, Demand, Spending, Reports</li>
+        <li>Shared filters in <code>useFilters</code> composable</li>
+        <li>Custom SVG charts, CSS Grid layouts</li>
+        <li>i18n (en, ja), auth and currency helpers</li>
+        <li>Detail modals for products, backlog, costs, tasks</li>
+      </ul>
+    </div>
+    <div class="arrow"><b>&rarr;</b>HTTP / JSON<br>axios</div>
+    <div class="card tier api">
+      <h3>Backend API <span class="port">:8001</span></h3>
+      <p class="small">FastAPI app in <code>server/main.py</code>.</p>
+      <ul>
+        <li>REST endpoints under <code>/api</code></li>
+        <li>Query-param filtering done in Python</li>
+        <li>Pydantic models validate responses</li>
+        <li>CORS middleware enabled for the browser client</li>
+        <li>Interactive docs at <code>/docs</code></li>
+      </ul>
+    </div>
+    <div class="arrow"><b>&rarr;</b>loaded at<br>startup</div>
+    <div class="card tier data">
+      <h3>Mock data</h3>
+      <p class="small">JSON files in <code>server/data/</code>, read once by <code>mock_data.py</code>.</p>
+      <ul>
+        <li>inventory, orders, purchase_orders</li>
+        <li>demand_forecasts, backlog_items</li>
+        <li>spending, transactions</li>
+        <li><code>generate_data.py</code> regenerates samples</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Data flow</h2>
+  <ol class="flow">
+    <li><div class="step"><strong>User changes a filter</strong><span>Time period, warehouse, category or order status in the filter bar updates shared refs in <code>useFilters</code>.</span></div></li>
+    <li><div class="step"><strong>View reloads its data</strong><span>A watcher in the view calls a method on <code>client/src/api.js</code>, passing the current filters.</span></div></li>
+    <li><div class="step"><strong>API client builds the request</strong><span>Filters set to "all" are skipped; the rest become query parameters on a GET to <code>localhost:8001/api</code>.</span></div></li>
+    <li><div class="step"><strong>FastAPI filters in memory</strong><span>The endpoint filters the lists loaded from the JSON files and validates the result against Pydantic models.</span></div></li>
+    <li><div class="step"><strong>View derives its display state</strong><span>Raw responses are stored in refs (for example <code>allOrders</code>, <code>inventoryItems</code>); totals, chart series and tables are computed properties.</span></div></li>
+  </ol>
+
+  <h2>Tech stack</h2>
+  <div class="grid">
+    <div class="card"><h3>Frontend</h3><p class="small">Vue 3 (Composition API), Vue Router 4, axios, Vite 8. Node 20.19+ or 22.12+.</p></div>
+    <div class="card"><h3>Backend</h3><p class="small">Python 3.11+, FastAPI, Uvicorn, Pydantic 2. Dependencies managed with uv.</p></div>
+    <div class="card"><h3>Testing</h3><p class="small">pytest, pytest-asyncio, pytest-cov and httpx with the FastAPI TestClient, in <code>tests/backend</code>.</p></div>
+    <div class="card"><h3>Tooling</h3><p class="small">Claude Code agents, skills and hooks in <code>.claude/</code>; start/stop scripts in <code>scripts/</code>.</p></div>
+  </div>
+
+  <h2>API endpoints</h2>
+  <table>
+    <thead><tr><th>Endpoint</th><th>Filters</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET /api/inventory</code>, <code>/{id}</code></td><td>warehouse, category</td><td>Stock levels and item detail</td></tr>
+      <tr><td><code>GET /api/orders</code>, <code>/{id}</code></td><td>warehouse, category, status, month</td><td>Customer orders</td></tr>
+      <tr><td><code>GET /api/dashboard/summary</code></td><td>all four filters</td><td>Aggregated KPIs for the dashboard</td></tr>
+      <tr><td><code>GET /api/demand</code>, <code>/api/backlog</code></td><td>none</td><td>Forecasts and backlog items</td></tr>
+      <tr><td><code>GET /api/spending/*</code></td><td>none</td><td>Summary, monthly, categories, transactions</td></tr>
+      <tr><td><code>GET /api/reports/*</code></td><td>none</td><td>Quarterly report and monthly trends</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Repository layout</h2>
+  <table>
+    <tbody>
+      <tr><td><code>client/src/views</code></td><td>Page-level Vue components, one per route</td></tr>
+      <tr><td><code>client/src/components</code></td><td>Filter bar, modals, profile and language menus</td></tr>
+      <tr><td><code>client/src/composables</code></td><td>Shared state: filters, auth, i18n</td></tr>
+      <tr><td><code>client/src/api.js</code></td><td>Single entry point for all HTTP calls</td></tr>
+      <tr><td><code>server/main.py</code></td><td>FastAPI app, models and endpoints</td></tr>
+      <tr><td><code>server/mock_data.py</code></td><td>Loads <code>server/data/*.json</code> into memory</td></tr>
+      <tr><td><code>tests/backend</code></td><td>pytest suite for the API</td></tr>
+    </tbody>
+  </table>
+</main>
+
+<footer>Generated from the repository structure. Data is in memory only and resets on every backend restart.</footer>
+</body>
+</html>

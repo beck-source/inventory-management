@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
+from datetime import datetime, timedelta
 from pydantic import BaseModel
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
@@ -89,6 +90,37 @@ class DemandForecast(BaseModel):
     forecasted_demand: int
     trend: str
     period: str
+    # Added for restocking: the forecasts carry no pricing, and SKUs mostly do not
+    # exist in inventory.json, so cost/category/stock live on the forecast itself.
+    category: str = "Unknown"
+    unit_cost: float = 0.0
+    current_stock: int = 0
+
+class RestockItemRequest(BaseModel):
+    sku: str
+    quantity: int
+
+class RestockOrderRequest(BaseModel):
+    items: List[RestockItemRequest]
+
+class RestockLine(BaseModel):
+    sku: str
+    name: str
+    category: str
+    quantity: int
+    unit_cost: float
+    line_total: float
+    lead_time_days: int
+
+class RestockOrder(BaseModel):
+    id: str
+    order_number: str
+    items: List[RestockLine]
+    total_value: float
+    status: str
+    submitted_at: str
+    lead_time_days: int
+    expected_delivery: str
 
 class BacklogItem(BaseModel):
     id: str
@@ -303,6 +335,65 @@ def get_monthly_trends():
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
     return result
+
+# Supplier delivery lead time in days, by category. An order's lead time is the
+# longest among its items because the order ships complete.
+RESTOCK_LEAD_TIME_DAYS = {
+    'Sensors': 5,
+    'Power Supplies': 7,
+    'Circuit Boards': 10,
+    'Controllers': 12,
+    'Actuators': 14,
+}
+DEFAULT_LEAD_TIME_DAYS = 10
+
+# Submitted restocking orders, kept in memory only (reset on server restart)
+restocking_orders: list = []
+
+@app.get("/api/restocking/orders", response_model=List[RestockOrder])
+def get_restocking_orders():
+    """Get submitted restocking orders, newest first"""
+    return list(reversed(restocking_orders))
+
+@app.post("/api/restocking/orders", response_model=RestockOrder, status_code=201)
+def create_restocking_order(request: RestockOrderRequest):
+    """Submit a restocking order. Prices and lead times are computed server-side
+    from the forecast data so the client cannot dictate them."""
+    if not request.items:
+        raise HTTPException(status_code=400, detail="Order must contain at least one item")
+
+    forecasts_by_sku = {f['item_sku']: f for f in demand_forecasts}
+    lines = []
+    for item in request.items:
+        forecast = forecasts_by_sku.get(item.sku)
+        if forecast is None:
+            raise HTTPException(status_code=400, detail=f"Unknown SKU: {item.sku}")
+        if item.quantity <= 0:
+            raise HTTPException(status_code=400, detail=f"Quantity must be positive for {item.sku}")
+        lines.append({
+            "sku": item.sku,
+            "name": forecast['item_name'],
+            "category": forecast['category'],
+            "quantity": item.quantity,
+            "unit_cost": forecast['unit_cost'],
+            "line_total": round(item.quantity * forecast['unit_cost'], 2),
+            "lead_time_days": RESTOCK_LEAD_TIME_DAYS.get(forecast['category'], DEFAULT_LEAD_TIME_DAYS),
+        })
+
+    lead_time_days = max(line['lead_time_days'] for line in lines)
+    now = datetime.now()
+    order = {
+        "id": str(len(restocking_orders) + 1),
+        "order_number": f"RST-{now.year}-{len(restocking_orders) + 1:04d}",
+        "items": lines,
+        "total_value": round(sum(line['line_total'] for line in lines), 2),
+        "status": "Submitted",
+        "submitted_at": now.isoformat(timespec='seconds'),
+        "lead_time_days": lead_time_days,
+        "expected_delivery": (now + timedelta(days=lead_time_days)).isoformat(timespec='seconds'),
+    }
+    restocking_orders.append(order)
+    return order
 
 if __name__ == "__main__":
     import uvicorn
