@@ -6,6 +6,8 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
+    reports: 'Reports',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -106,6 +108,12 @@ export default {
     title: 'Orders',
     description: 'View and manage customer orders',
     allOrders: 'All Orders',
+    submittedOrders: 'Submitted Orders',
+    submittedEmpty: 'No restocking orders have been submitted yet.',
+    submittedFailed: 'Failed to load submitted orders',
+    submittedDate: 'Submitted',
+    leadTime: 'Lead Time',
+    leadTimeDays: '{count} days',
     totalOrders: 'Total Orders',
     totalRevenue: 'Total Revenue',
     avgOrderValue: 'Avg Order Value',
@@ -126,6 +134,43 @@ export default {
       status: 'Status',
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
+    }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan restocking purchases within a budget, prioritised by forecasted shortfall',
+    budget: 'Budget',
+    budgetAria: 'Restocking budget',
+    recommendedItems: 'Recommended Items',
+    selectAll: 'Select all',
+    selectItem: 'Select {sku}',
+    empty: 'No items are recommended for this budget. Increase the budget or adjust the warehouse and category filters.',
+    placeOrder: 'Place Order',
+    placingOrder: 'Placing order...',
+    orderSuccess: 'Order {orderNumber} placed. Lead time: {days} days.',
+    viewOrders: 'View orders',
+    orderFailed: 'Failed to place order',
+    loadFailed: 'Failed to load recommendations',
+    summary: {
+      itemsSelected: 'Items Selected',
+      totalCost: 'Total Cost',
+      budgetRemaining: 'Budget Remaining',
+      longestLeadTime: 'Longest Lead Time'
+    },
+    days: '{count} days',
+    table: {
+      sku: 'SKU',
+      name: 'Name',
+      warehouse: 'Warehouse',
+      category: 'Category',
+      onHand: 'On Hand',
+      forecastedDemand: 'Forecasted Demand',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time (days)'
     }
   },
 
@@ -200,6 +245,7 @@ export default {
 
   // Statuses
   status: {
+    submitted: 'Submitted',
     delivered: 'Delivered',
     shipped: 'Shipped',
     processing: 'Processing',
@@ -309,6 +355,42 @@ export default {
     english: 'English',
     japanese: 'Japanese',
     selectLanguage: 'Select Language'
+  },
+
+  // Purchase order modal (create/view)
+  poModal: {
+    createTitle: 'Create Purchase Order',
+    viewTitle: 'Purchase Order',
+    createPo: 'Create PO',
+    viewPo: 'View PO',
+    actions: 'Actions',
+    skuLine: 'SKU: {sku} · Shortage: {shortage} units',
+    supplier: 'Supplier',
+    quantity: 'Quantity',
+    unitCost: 'Unit Cost',
+    unitCostUsd: 'Unit Cost (USD)',
+    expectedDeliveryDate: 'Expected Delivery Date',
+    expectedDelivery: 'Expected Delivery',
+    notes: 'Notes',
+    notesOptional: 'Notes (optional)',
+    status: 'Status',
+    total: 'Total',
+    created: 'Created',
+    none: 'None',
+    units: '{count} units',
+    loading: 'Loading purchase order...',
+    notFound: 'No purchase order found for this item.',
+    loadFailed: 'Failed to load purchase order.',
+    createFailed: 'Failed to create purchase order.',
+    pastDate: 'Delivery date cannot be in the past.',
+    cancel: 'Cancel',
+    close: 'Close',
+    submit: 'Create Purchase Order',
+    submitting: 'Creating...',
+    usdHint: 'Enter the unit cost in USD (the purchase order is recorded in USD).',
+    statusValues: {
+      pending: 'Pending'
+    }
   },
 
   // Common
