@@ -12,6 +12,15 @@ server_path = Path(__file__).parent.parent.parent / "server"
 sys.path.insert(0, str(server_path))
 
 from main import app
+from mock_data import restock_orders
+
+
+@pytest.fixture(autouse=True)
+def clear_restock_orders():
+    """Restocking orders live in memory; reset between tests so they stay independent."""
+    restock_orders.clear()
+    yield
+    restock_orders.clear()
 
 
 @pytest.fixture
