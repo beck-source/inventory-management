@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 from pydantic import BaseModel
-from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
+from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders, restocking_orders_data
 
 app = FastAPI(title="Factory Inventory Management System")
 
@@ -120,6 +120,27 @@ class CreatePurchaseOrderRequest(BaseModel):
     expected_delivery_date: str
     notes: Optional[str] = None
 
+class RestockingOrderItem(BaseModel):
+    sku: str
+    name: str
+    quantity: int
+    unit_cost: float
+
+class CreateRestockingOrderRequest(BaseModel):
+    items: List[RestockingOrderItem]
+    total_cost: float
+
+class RestockingOrder(BaseModel):
+    id: str
+    order_date: str
+    expected_delivery_date: str
+    items: List[dict]
+    total_cost: float
+    status: str
+
+# In-memory restocking orders storage (initialize from mock data)
+restocking_orders: List[dict] = restocking_orders_data.copy() if restocking_orders_data else []
+
 # API endpoints
 @app.get("/")
 def root():
@@ -160,6 +181,42 @@ def get_order(order_id: str):
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
     return order
+
+@app.post("/api/restocking-orders", response_model=RestockingOrder)
+def create_restocking_order(request: CreateRestockingOrderRequest):
+    """Create a restocking order with automatic delivery date calculation"""
+    from datetime import datetime, timedelta
+    import uuid
+
+    # Calculate expected delivery date based on max lead time
+    max_lead_time = 6
+    for item_sku in [item.sku for item in request.items]:
+        inv_item = next((i for i in inventory_items if i["sku"] == item_sku), None)
+        if inv_item and inv_item.get("lead_time_days", 6) > max_lead_time:
+            max_lead_time = inv_item["lead_time_days"]
+
+    order_date = datetime.now().isoformat()
+    expected_delivery_date = (datetime.now() + timedelta(days=max_lead_time)).isoformat()
+
+    # Create restocking order
+    restocking_order = {
+        "id": str(uuid.uuid4()),
+        "order_date": order_date,
+        "expected_delivery_date": expected_delivery_date,
+        "items": [item.dict() for item in request.items],
+        "total_cost": request.total_cost,
+        "status": "Submitted"
+    }
+
+    # Store in memory
+    restocking_orders.append(restocking_order)
+
+    return restocking_order
+
+@app.get("/api/restocking-orders", response_model=List[RestockingOrder])
+def get_restocking_orders():
+    """Get all submitted restocking orders"""
+    return restocking_orders
 
 @app.get("/api/demand", response_model=List[DemandForecast])
 def get_demand_forecasts():

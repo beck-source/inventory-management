@@ -8,6 +8,41 @@
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
+      <!-- Submitted Orders Section -->
+      <div v-if="submittedOrders.length > 0" class="card">
+        <div class="card-header">
+          <h3 class="card-title">Submitted Orders ({{ submittedOrders.length }})</h3>
+        </div>
+        <div class="table-container">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>Order Date</th>
+                <th>Item Count</th>
+                <th>Total Value</th>
+                <th>Expected Delivery</th>
+                <th>Lead Time (Days)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="order in submittedOrders" :key="order.id">
+                <td><strong>{{ formatDate(order.order_date) }}</strong></td>
+                <td>{{ order.items.length }}</td>
+                <td><strong>{{ currencySymbol }}{{ order.total_cost.toLocaleString() }}</strong></td>
+                <td>{{ formatDate(order.expected_delivery_date) }}</td>
+                <td>{{ calculateLeadTime(order.expected_delivery_date) }} days</td>
+                <td>
+                  <span class="badge success">
+                    {{ order.status }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="stats-grid">
         <div class="stat-card success">
           <div class="stat-label">{{ t('status.delivered') }}</div>
@@ -95,6 +130,7 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    const submittedOrders = ref([])
 
     // Use shared filters
     const {
@@ -117,6 +153,15 @@ export default {
           const dateB = new Date(b.order_date)
           return dateA - dateB
         })
+
+        // Load submitted restocking orders
+        try {
+          submittedOrders.value = await api.getRestockingOrders()
+        } catch (err) {
+          // If getRestockingOrders fails, just leave submitted orders empty
+          console.error('Failed to load restocking orders:', err)
+          submittedOrders.value = []
+        }
       } catch (err) {
         error.value = 'Failed to load orders: ' + err.message
       } finally {
@@ -153,6 +198,14 @@ export default {
       })
     }
 
+    const calculateLeadTime = (deliveryDateString) => {
+      const today = new Date()
+      const deliveryDate = new Date(deliveryDateString)
+      const diffTime = deliveryDate - today
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+      return Math.max(0, diffDays)
+    }
+
     onMounted(loadOrders)
 
     return {
@@ -160,9 +213,11 @@ export default {
       loading,
       error,
       orders,
+      submittedOrders,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
+      calculateLeadTime,
       currencySymbol,
       translateProductName,
       translateCustomerName

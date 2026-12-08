@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(uv run *)",
+      "Bash(npm run *)",
+      "mcp__playwright__browser_navigate",
+      "mcp__playwright__browser_install",
+      "mcp__playwright__browser_take_screenshot",
+      "mcp__playwright__browser_click",
+      "Bash(curl -s -o /dev/null -w \"Backend \\(8001\\): %{http_code}\\\\n\" http://localhost:8001/)",
+      "Bash(curl -s -o /dev/null -w \"Frontend \\(3000\\): %{http_code}\\\\n\" http://localhost:3000/)",
+      "mcp__playwright__browser_evaluate",
+      "Bash(cp /tmp/claude-1000/-home-ubuntu-inventory-management/108e2e1f-8b1e-42e1-ba49-bf4a1a4fec56/scratchpad/architecture.html /home/ubuntu/inventory-management/docs/architecture.html && ls -lh /home/ubuntu/inventory-management/docs/)",
+      "Bash(npx vite *)",
+      "Bash(pkill -f \"python main.py\")",
+      "Bash(pkill -f \"npm run dev\")",
+      "Bash(curl -s http://localhost:3000/)",
+      "Bash(tail -50 /tmp/frontend.log)",
+      "Read(//tmp/**)",
+      "Bash(pkill -f \"ms-playwright\")",
+      "Bash(pkill -f \"chrome\")",
+      "Bash(git add *)"
+    ],
+    "additionalDirectories": [
+      "/home/ubuntu/inventory-management/docs"
+    ]
+  }
+}
