@@ -250,7 +250,7 @@
         <tr><td><code>GET /api/backlog</code></td><td>none</td><td>Dashboard, Backlog; adds a <code>has_purchase_order</code> flag per item</td></tr>
         <tr><td><code>GET /api/dashboard/summary</code></td><td>warehouse, category, status, month</td><td>Dashboard KPIs</td></tr>
         <tr><td><code>GET /api/spending/summary | monthly | categories | transactions</code></td><td>none</td><td>Spending</td></tr>
-        <tr><td><code>GET /api/reports/quarterly</code>, <code>/api/reports/monthly-trends</code></td><td>none</td><td>Reports (calls axios directly, not through <code>api.js</code>)</td></tr>
+        <tr><td><code>GET /api/reports/quarterly</code>, <code>/api/reports/monthly-trends</code></td><td>warehouse, category, status, month</td><td>Reports</td></tr>
       </tbody>
     </table>
   </section>
@@ -291,8 +291,7 @@
         <tr><td><span class="tag bad">Broken</span></td><td><code>api.js</code> calls <code>/api/tasks</code> (list, create, delete, toggle) and <code>/api/purchase-orders</code> (create, get by backlog item). <code>main.py</code> defines none of these routes, so the Tasks modal and purchase-order flow cannot work against the current backend.</td></tr>
         <tr><td><span class="tag warn">Partial</span></td><td>The <code>PurchaseOrder</code> and <code>CreatePurchaseOrderRequest</code> models exist and <code>purchase_orders.json</code> is empty, which suggests the feature was removed or is meant to be built.</td></tr>
         <tr><td><span class="tag warn">Inconsistent</span></td><td><code>/api/dashboard/summary</code> counts <code>total_backlog_items</code> over the unfiltered backlog, while the other KPIs respect the active filters.</td></tr>
-        <tr><td><span class="tag warn">Duplication</span></td><td>Quarter boundaries are defined twice: <code>QUARTER_MAP</code> for filtering and an inline <code>if/elif</code> chain in <code>/api/reports/quarterly</code>.</td></tr>
-        <tr><td><span class="tag">Config</span></td><td>The API base URL is hard-coded in <code>api.js</code> and again in <code>Reports.vue</code>; there is no Vite proxy or environment variable.</td></tr>
+        <tr><td><span class="tag">Config</span></td><td>The API base URL is hard-coded in <code>api.js</code>; there is no Vite proxy or environment variable.</td></tr>
         <tr><td><span class="tag">Security</span></td><td>CORS allows all origins and there is no authentication. Acceptable for a local demo only.</td></tr>
       </tbody>
     </table>
