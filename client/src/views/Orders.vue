@@ -75,6 +75,41 @@
         </div>
       </div>
     </div>
+
+    <div class="card submitted-orders">
+      <div class="card-header">
+        <h3 class="card-title">{{ t('restocking.submittedOrders') }} ({{ restockOrders.length }})</h3>
+      </div>
+      <div v-if="restockLoading" class="loading">{{ t('common.loading') }}</div>
+      <div v-else-if="restockError" class="error">{{ restockError }}</div>
+      <div v-else-if="restockOrders.length === 0" class="empty-state">{{ t('restocking.noSubmittedOrders') }}</div>
+      <div v-else class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ t('restocking.orderNumber') }}</th>
+              <th>{{ t('restocking.submittedDate') }}</th>
+              <th>{{ t('restocking.items') }}</th>
+              <th>{{ t('restocking.totalValue') }}</th>
+              <th>{{ t('restocking.status') }}</th>
+              <th>{{ t('restocking.leadTime') }}</th>
+              <th>{{ t('restocking.expectedDelivery') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="ro in restockOrders" :key="ro.id">
+              <td><strong>{{ ro.order_number }}</strong></td>
+              <td>{{ formatDate(ro.submitted_at) }}</td>
+              <td>{{ ro.items.length }}</td>
+              <td><strong>{{ formatMoney(ro.total_value) }}</strong></td>
+              <td><span class="badge info">{{ ro.status === 'Submitted' ? t('restocking.statusSubmitted') : ro.status }}</span></td>
+              <td>{{ t('restocking.leadTimeDays', { days: ro.lead_time_days }) }}</td>
+              <td>{{ formatDate(ro.expected_delivery) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -83,6 +118,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrency } from '../utils/currency'
 
 export default {
   name: 'Orders',
@@ -95,6 +131,26 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+
+    // Submitted restocking orders: independent of the filter bar
+    const restockOrders = ref([])
+    const restockLoading = ref(true)
+    const restockError = ref(null)
+
+    const formatMoney = (amount) => formatCurrency(amount, currentCurrency.value)
+
+    const loadRestockOrders = async () => {
+      try {
+        restockLoading.value = true
+        restockError.value = null
+        restockOrders.value = await api.getRestockingOrders()
+      } catch (err) {
+        restockError.value = t('restocking.loadOrdersFailed')
+        console.error('Restocking orders load error:', err)
+      } finally {
+        restockLoading.value = false
+      }
+    }
 
     // Use shared filters
     const {
@@ -153,7 +209,10 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    onMounted(() => {
+      loadOrders()
+      loadRestockOrders()
+    })
 
     return {
       t,
@@ -164,6 +223,10 @@ export default {
       getOrderStatusClass,
       formatDate,
       currencySymbol,
+      restockOrders,
+      restockLoading,
+      restockError,
+      formatMoney,
       translateProductName,
       translateCustomerName
     }
@@ -274,6 +337,11 @@ export default {
 
 .item-meta {
   font-size: 0.813rem;
+  color: #64748b;
+}
+.empty-state {
+  text-align: center;
+  padding: 2rem;
   color: #64748b;
 }
 </style>
