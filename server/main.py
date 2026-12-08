@@ -1,8 +1,12 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
+from datetime import datetime, timedelta
 from pydantic import BaseModel
-from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
+from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders, restock_orders
+
+# Used when a SKU has no lead_time_days in inventory data (most non-forecast SKUs).
+DEFAULT_LEAD_TIME_DAYS = 14
 
 app = FastAPI(title="Factory Inventory Management System")
 
@@ -67,6 +71,7 @@ class InventoryItem(BaseModel):
     unit_cost: float
     location: str
     last_updated: str
+    lead_time_days: Optional[int] = None
 
 class Order(BaseModel):
     id: str
@@ -303,6 +308,92 @@ def get_monthly_trends():
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
     return result
+
+# Restocking: orders placed from the Restocking tab
+class RestockLineRequest(BaseModel):
+    sku: str
+    quantity: int
+
+class CreateRestockOrderRequest(BaseModel):
+    items: List[RestockLineRequest]
+    budget: Optional[float] = None
+
+class RestockOrderItem(BaseModel):
+    sku: str
+    name: str
+    quantity: int
+    unit_cost: float
+    line_cost: float
+    lead_time_days: int
+
+class RestockOrder(BaseModel):
+    id: str
+    order_number: str
+    items: List[RestockOrderItem]
+    total_cost: float
+    status: str
+    submitted_at: str
+    lead_time_days: int
+    expected_delivery: str
+
+@app.get("/api/restock-orders", response_model=List[RestockOrder])
+def get_restock_orders():
+    """Get submitted restock orders, newest first"""
+    return list(reversed(restock_orders))
+
+@app.post("/api/restock-orders", response_model=RestockOrder, status_code=201)
+def create_restock_order(payload: CreateRestockOrderRequest):
+    """Submit a restock order. Prices and lead times are looked up server-side, never taken from the client."""
+    if not payload.items:
+        raise HTTPException(status_code=400, detail="Order must contain at least one item")
+
+    seen_skus = set()
+    lines = []
+    for line in payload.items:
+        if line.quantity <= 0:
+            raise HTTPException(status_code=400, detail=f"Quantity for {line.sku} must be greater than 0")
+        # One line per SKU: a duplicate would double-count against the budget
+        if line.sku in seen_skus:
+            raise HTTPException(status_code=400, detail=f"SKU {line.sku} appears more than once")
+        seen_skus.add(line.sku)
+
+        inv = next((i for i in inventory_items if i["sku"] == line.sku), None)
+        if not inv:
+            raise HTTPException(status_code=404, detail=f"SKU {line.sku} not found")
+
+        # Each item ships on its own lead time; the order arrives when its slowest item does.
+        lead = inv.get("lead_time_days") or DEFAULT_LEAD_TIME_DAYS
+        lines.append(RestockOrderItem(
+            sku=inv["sku"],
+            name=inv["name"],
+            quantity=line.quantity,
+            unit_cost=inv["unit_cost"],
+            line_cost=round(inv["unit_cost"] * line.quantity, 2),
+            lead_time_days=lead,
+        ))
+
+    total = round(sum(l.line_cost for l in lines), 2)
+    # Budget is optional; when the client sends one, the server enforces it too
+    if payload.budget is not None and total > payload.budget:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Order total {total:.2f} exceeds budget {payload.budget:.2f}",
+        )
+
+    order_lead = max(l.lead_time_days for l in lines)
+    submitted = datetime.now()
+    order = RestockOrder(
+        id=str(len(restock_orders) + 1),
+        order_number=f"RST-{len(restock_orders) + 1:04d}",
+        items=lines,
+        total_cost=total,
+        status="Submitted",
+        submitted_at=submitted.isoformat(timespec="seconds"),
+        lead_time_days=order_lead,
+        expected_delivery=(submitted + timedelta(days=order_lead)).date().isoformat(),
+    )
+    restock_orders.append(order.model_dump())
+    return order
 
 if __name__ == "__main__":
     import uvicorn

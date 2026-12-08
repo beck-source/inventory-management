@@ -6,8 +6,33 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
+  },
+
+  // Restocking tab
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan restock orders from demand forecasts within your budget',
+    budget: 'Available budget',
+    recommended: 'Recommended items',
+    noRecommendations: 'No items need restocking within this budget',
+    forecastDemand: 'Forecast demand',
+    onHand: 'On hand',
+    shortfall: 'Shortfall',
+    unitCost: 'Unit cost',
+    lineCost: 'Cost',
+    leadTime: 'Lead time',
+    days: '{count} days',
+    orderTotal: 'Order total',
+    remaining: 'Remaining budget',
+    longestLead: 'Delivery lead time',
+    placeOrder: 'Place Order',
+    placing: 'Placing order...',
+    selectAtLeastOne: 'Select at least one item to order',
+    orderPlaced: 'Order {orderNumber} submitted. Expected delivery {date}.',
+    orderFailed: 'Could not submit the order: {error}'
   },
 
   // Dashboard
@@ -106,6 +131,18 @@ export default {
     title: 'Orders',
     description: 'View and manage customer orders',
     allOrders: 'All Orders',
+    submittedOrders: {
+      title: 'Submitted Orders',
+      description: 'Restock orders sent from the Restocking tab',
+      orderNumber: 'Order #',
+      submittedAt: 'Submitted',
+      items: 'Items',
+      totalCost: 'Total cost',
+      leadTime: 'Lead time',
+      expectedDelivery: 'Expected delivery',
+      status: 'Submitted',
+      empty: 'No restock orders submitted yet'
+    },
     totalOrders: 'Total Orders',
     totalRevenue: 'Total Revenue',
     avgOrderValue: 'Avg Order Value',
