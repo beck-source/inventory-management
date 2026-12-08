@@ -7,8 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with th
 ```bash
 # From server directory
 uv run python main.py
-# Server runs on http://localhost:8001
-# API docs at http://localhost:8001/docs
+# Server runs on http://localhost:8002
+# API docs at http://localhost:8002/docs
 ```
 
 ## Development Best Practices
@@ -154,12 +154,12 @@ def get_item(item_id: str):
 
 ### CORS Configuration
 
-**Development:**
-- Allow all origins during development (`allow_origins=["*"]`)
-- Useful for frontend dev server on different port
+**Current Setup (Development):**
+- Restricted to localhost only: `allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"]`
+- Provides security while allowing frontend dev server to access API
 
 **Production:**
-- Restrict to specific origins only
+- Restrict to specific production domains only
 - Example: `allow_origins=["https://yourdomain.com"]`
 - Never use wildcard (*) in production
 - Configure based on deployment environment
@@ -280,7 +280,7 @@ server/
 ## Quick Reference
 
 **Start server:** `uv run python main.py`
-**API docs:** http://localhost:8001/docs
-**Run tests:** `cd ../tests && uv run pytest backend/ -v`
+**API docs:** http://localhost:8002/docs
+**Run tests:** `uv run pytest ../tests/backend -v` (run from `server/` — `tests/` has no `pyproject.toml` of its own, so `uv run pytest` fails if run from there)
 **Add endpoint:** Define model → Add route → Write tests
 **Add filter:** Add query param → Check 'all' value → Filter data
