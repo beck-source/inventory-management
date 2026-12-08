@@ -35,5 +35,11 @@ recent_transactions = load_json_file('transactions.json')
 # Load purchase orders
 purchase_orders = load_json_file('purchase_orders.json')
 
+# Restocking: per-SKU cost/supplier/lead-time catalog (demand SKUs mostly lack inventory records,
+# so costs can't come from inventory.json) and submitted restock orders.
+# restock_orders is mutated in place by main.py; it lives in memory only and resets on restart.
+restock_catalog = load_json_file('restock_catalog.json')
+restock_orders = []
+
 # All data is now loaded from JSON files in the data/ directory
 # This allows for easier maintenance and updates of the sample data
