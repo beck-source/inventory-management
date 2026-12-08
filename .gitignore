@@ -53,3 +53,6 @@ logs/
 
 # Environment variables
 .env
+
+# Runtime data written by the restocking feature
+server/data/restocking_orders.json

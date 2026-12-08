@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factory Inventory Management - Architecture</title>
+<style>
+  :root { --ink:#0b0d10; --mute:#555d68; --line:#c9ced6; --paper:#fff; --blue:#1438f5; --signal:#ffd400; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font:15px/1.55 "Helvetica Neue", Helvetica, Arial, sans-serif; color:var(--ink); background:var(--paper); }
+  code, .mono { font-family:"SF Mono", Menlo, Consolas, monospace; font-size:.86em; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 32px; }
+  header { background:var(--blue); color:#fff; padding:56px 0 40px; border-bottom:10px solid var(--signal); }
+  h1 { font-size:clamp(34px,6vw,68px); line-height:1; letter-spacing:-.03em; text-transform:uppercase; }
+  header p { margin-top:18px; max-width:640px; font-size:17px; }
+  nav { margin-top:28px; display:flex; flex-wrap:wrap; gap:24px; }
+  nav a { color:#fff; font-weight:700; text-decoration:none; border-bottom:2px solid var(--signal); }
+  section { padding:56px 0 0; }
+  .head { display:grid; grid-template-columns:90px 1fr; border-top:4px solid var(--ink); padding-top:12px; margin-bottom:28px; }
+  .head b { font-size:34px; color:var(--blue); line-height:1; }
+  h2 { font-size:28px; letter-spacing:-.02em; text-transform:uppercase; }
+  h3 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:10px; }
+  .head p { color:var(--mute); }
+  .scroll { overflow-x:auto; }
+  svg { display:block; width:100%; min-width:820px; height:auto; }
+  svg text { font-family:"Helvetica Neue", Helvetica, Arial, sans-serif; font-size:13px; fill:var(--ink); }
+  svg .t { font-size:17px; font-weight:700; }
+  svg .w { fill:#fff; }
+  svg .box { fill:#fff; stroke:var(--ink); stroke-width:2; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1px; background:var(--ink); border:1px solid var(--ink); }
+  .cell { background:#fff; padding:20px; }
+  .cell ul { list-style:none; }
+  .cell li { display:flex; justify-content:space-between; gap:12px; border-top:1px solid var(--line); padding:6px 0; }
+  .cell li span:last-child { color:var(--mute); text-align:right; }
+  ol.flow { list-style:none; counter-reset:s; }
+  ol.flow li { counter-increment:s; display:grid; grid-template-columns:48px 220px 1fr; gap:16px; padding:14px 0; border-bottom:1px solid var(--line); align-items:baseline; }
+  ol.flow li::before { content:counter(s); background:var(--signal); font-weight:700; text-align:center; padding:2px 0; }
+  table { width:100%; border-collapse:collapse; min-width:640px; }
+  th { text-align:left; background:var(--ink); color:#fff; padding:9px 12px; font-size:12px; text-transform:uppercase; letter-spacing:.07em; }
+  td { padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .note { margin-top:18px; border-left:8px solid var(--signal); padding:6px 16px; }
+  footer { margin-top:64px; border-top:4px solid var(--ink); padding:20px 0 48px; color:var(--mute); }
+  @media (max-width:700px) { ol.flow li { grid-template-columns:40px 1fr; } ol.flow li div { grid-column:2; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Factory Inventory<br>Management</h1>
+    <p>A demo web application: a Vue single-page client talking over REST to a FastAPI server that holds mock data in memory. Restocking orders are the one thing it writes, to a JSON file. There is no database and no real authentication.</p>
+    <nav><a href="#arch">Architecture</a><a href="#stack">Tech stack</a><a href="#flow">Data flow</a><a href="#api">API</a><a href="#map">Code map</a><a href="#gaps">Known gaps</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="arch">
+  <div class="head"><b>01</b><div><h2>System architecture</h2><p>Three layers, two local processes.</p></div></div>
+  <div class="scroll">
+  <svg viewBox="0 0 1056 400" role="img" aria-label="Browser client calls the FastAPI server, which reads JSON files into memory at startup and reads and writes the restocking orders file">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1438f5"/></marker></defs>
+
+    <rect class="box" x="1" y="1" width="390" height="398"/>
+    <rect x="1" y="1" width="390" height="46" fill="#0b0d10"/>
+    <text class="t w" x="18" y="30">Browser client  :3000</text>
+    <rect class="box" x="20" y="64" width="352" height="62"/><text class="t" x="34" y="90">Views</text><text x="34" y="112">Dashboard, Inventory, Orders, Restocking, Finance, +2</text>
+    <rect class="box" x="20" y="140" width="352" height="62"/><text class="t" x="34" y="166">Components</text><text x="34" y="188">FilterBar, modals, SubmittedOrders, profile, language</text>
+    <rect class="box" x="20" y="216" width="352" height="62"/><text class="t" x="34" y="242">Composables</text><text x="34" y="264">useFilters, useI18n (en / ja), useAuth (mock user)</text>
+    <rect x="20" y="292" width="352" height="88" fill="#ffd400" stroke="#0b0d10" stroke-width="2"/><text class="t" x="34" y="322">api.js</text><text x="34" y="346">Axios calls to http://localhost:8001/api</text><text x="34" y="365">(Reports.vue bypasses it and calls Axios itself)</text>
+
+    <line x1="396" y1="318" x2="496" y2="318" stroke="#1438f5" stroke-width="3" marker-end="url(#a)"/>
+    <line x1="496" y1="356" x2="396" y2="356" stroke="#1438f5" stroke-width="3" marker-end="url(#a)"/>
+    <text x="418" y="308">GET / POST</text><text x="430" y="377">JSON</text>
+
+    <rect class="box" x="502" y="1" width="330" height="398"/>
+    <rect x="502" y="1" width="330" height="46" fill="#1438f5"/>
+    <text class="t w" x="519" y="30">API server  :8001</text>
+    <rect class="box" x="520" y="64" width="294" height="62"/><text class="t" x="534" y="90">CORS middleware</text><text x="534" y="112">All origins allowed</text>
+    <rect class="box" x="520" y="140" width="294" height="62"/><text class="t" x="534" y="166">Route handlers</text><text x="534" y="188">main.py, restocking.py</text>
+    <rect class="box" x="520" y="216" width="294" height="62"/><text class="t" x="534" y="242">Filtering and aggregation</text><text x="534" y="264">apply_filters, filter_by_month</text>
+    <rect class="box" x="520" y="292" width="294" height="88"/><text class="t" x="534" y="322">Pydantic models</text><text x="534" y="346">Validate inventory, orders, demand, backlog,</text><text x="534" y="365">restocking. Other routes return raw data.</text>
+
+    <line x1="900" y1="171" x2="838" y2="171" stroke="#1438f5" stroke-width="3" marker-end="url(#a)"/>
+    <text x="838" y="158">at startup</text>
+
+    <line x1="836" y1="340" x2="900" y2="340" stroke="#1438f5" stroke-width="3" marker-start="url(#a)" marker-end="url(#a)"/>
+    <text x="840" y="328">read/write</text>
+    <rect x="906" y="300" width="149" height="80" fill="#ffd400" stroke="#0b0d10" stroke-width="2"/>
+    <text class="t" x="920" y="328">Orders file</text><text x="920" y="350">restocking_</text><text x="920" y="368">orders.json</text>
+
+    <rect class="box" x="906" y="64" width="149" height="214"/>
+    <text class="t" x="920" y="92">Data</text><text x="920" y="116">mock_data.py</text><text x="920" y="136">loads data/*.json</text>
+    <text x="920" y="172">inventory</text><text x="920" y="190">orders</text><text x="920" y="208">demand, backlog</text><text x="920" y="226">spending</text><text x="920" y="244">transactions</text><text x="920" y="262">purchase orders</text>
+  </svg>
+  </div>
+</section>
+
+<section id="stack">
+  <div class="head"><b>02</b><div><h2>Tech stack</h2><p>Versions as installed on this machine.</p></div></div>
+  <div class="grid">
+    <div class="cell"><h3>Frontend</h3><ul>
+      <li><span>Vue (mostly Composition API)</span><span>3.5.47</span></li>
+      <li><span>Vue Router</span><span>4.6.5</span></li>
+      <li><span>Axios</span><span>1.22.0</span></li>
+      <li><span>Vite</span><span>8.4.2</span></li>
+    </ul></div>
+    <div class="cell"><h3>Backend</h3><ul>
+      <li><span>Python</span><span>3.12 (needs 3.11+)</span></li>
+      <li><span>FastAPI</span><span>0.165.2</span></li>
+      <li><span>Pydantic</span><span>2.14.4</span></li>
+      <li><span>Uvicorn</span><span>0.56.0</span></li>
+    </ul></div>
+    <div class="cell"><h3>UI and tooling</h3><ul>
+      <li><span>Charts</span><span>Hand-built SVG and CSS</span></li>
+      <li><span>Styling</span><span>Plain CSS, no library</span></li>
+      <li><span>Tests</span><span>pytest, 57 cases, backend only</span></li>
+      <li><span>Packages</span><span>npm, uv (or pip)</span></li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="flow">
+  <div class="head"><b>03</b><div><h2>Data flow</h2><p>What happens when a filter changes, for example on the Orders page.</p></div></div>
+  <ol class="flow">
+    <li><b>Select a filter</b><div><code>FilterBar.vue</code> writes to a shared ref in <code>useFilters.js</code>.</div></li>
+    <li><b>View reacts</b><div>The active view's <code>watch</code> calls its load function.</div></li>
+    <li><b>Build the request</b><div><code>api.getOrders(getCurrentFilters())</code> omits any value set to <code>all</code>.</div></li>
+    <li><b>Filter on the server</b><div><code>apply_filters</code> matches warehouse, category and status; <code>filter_by_month</code> matches a month or quarter.</div></li>
+    <li><b>Validate and respond</b><div>FastAPI checks the result against the <code>Order</code> model and returns JSON.</div></li>
+    <li><b>Render</b><div>The view stores the response in a ref. Computed properties derive totals and chart data.</div></li>
+  </ol>
+
+  <h3 style="margin-top:32px">Placing a restocking order</h3>
+  <ol class="flow">
+    <li><b>Set a budget</b><div>Releasing the slider in <code>Restocking.vue</code> requests recommendations.</div></li>
+    <li><b>Recommend</b><div><code>recommend()</code> takes forecasted minus current demand, fastest percentage growth first, and buys partial quantities when a full line does not fit.</div></li>
+    <li><b>Place the order</b><div>The client sends only the budget. The server recomputes the lines, so prices cannot be altered by the client.</div></li>
+    <li><b>Save</b><div>The order is written to <code>data/restocking_orders.json</code> (gitignored). Its lead time is that of its slowest line.</div></li>
+    <li><b>Track</b><div><code>SubmittedOrders.vue</code> lists it on the Orders page. It does not count toward revenue or dashboard totals.</div></li>
+  </ol>
+
+  <div class="scroll" style="margin-top:32px">
+  <table>
+    <tr><th>Page</th><th>Reloads on</th><th>Where filtering happens</th></tr>
+    <tr><td>Dashboard</td><td>All four filters</td><td>Server; backlog is narrowed in the browser by inventory SKU</td></tr>
+    <tr><td>Orders</td><td>All four filters</td><td>Server; Submitted Orders ignores filters</td></tr>
+    <tr><td>Restocking</td><td>Budget slider</td><td>Global filters do not apply</td></tr>
+    <tr><td>Inventory</td><td>Location, category</td><td>Server; name search in the browser</td></tr>
+    <tr><td>Demand</td><td>Location, category</td><td>Browser, by inventory SKU</td></tr>
+    <tr><td>Spending</td><td>No reload</td><td>Browser, by time period only</td></tr>
+    <tr><td>Reports</td><td>No reload</td><td>None: ignores all filters</td></tr>
+  </table>
+  </div>
+</section>
+
+<section id="api">
+  <div class="head"><b>04</b><div><h2>API</h2><p>The only write is placing a restocking order. Interactive docs at <a href="http://localhost:8001/docs">localhost:8001/docs</a>.</p></div></div>
+  <div class="scroll">
+  <table>
+    <tr><th>Endpoint (GET unless noted)</th><th>Filters</th><th>Returns</th></tr>
+    <tr><td><code>/api/inventory</code>, <code>/{id}</code></td><td>warehouse, category</td><td>Stock items (32)</td></tr>
+    <tr><td><code>/api/orders</code>, <code>/{id}</code></td><td>warehouse, category, status, month</td><td>Orders (250)</td></tr>
+    <tr><td><code>/api/dashboard/summary</code></td><td>warehouse, category, status, month</td><td>Headline totals</td></tr>
+    <tr><td><code>/api/restocking/recommendations</code></td><td>budget</td><td>Lines, total cost, maximum budget</td></tr>
+    <tr><td><code>/api/restocking/orders</code> (GET, POST)</td><td>POST body: budget</td><td>Submitted orders</td></tr>
+    <tr><td><code>/api/demand</code></td><td>none</td><td>Forecasts (9)</td></tr>
+    <tr><td><code>/api/backlog</code></td><td>none</td><td>Shortages (4)</td></tr>
+    <tr><td><code>/api/spending/summary | monthly | categories | transactions</code></td><td>none</td><td>Cost data, 56 transactions</td></tr>
+    <tr><td><code>/api/reports/quarterly | monthly-trends</code></td><td>none</td><td>Aggregates computed from orders</td></tr>
+  </table>
+  </div>
+</section>
+
+<section id="map">
+  <div class="head"><b>05</b><div><h2>Code map</h2><p>Where to start reading.</p></div></div>
+  <div class="grid">
+    <div class="cell"><h3>client/src</h3><ul>
+      <li><code>main.js</code><span>Routes</span></li>
+      <li><code>App.vue</code><span>Layout, global styles</span></li>
+      <li><code>api.js</code><span>HTTP client</span></li>
+      <li><code>views/</code><span>Pages</span></li>
+      <li><code>components/</code><span>Modals, filter bar</span></li>
+      <li><code>composables/</code><span>Shared state</span></li>
+      <li><code>locales/</code><span>English, Japanese</span></li>
+    </ul></div>
+    <div class="cell"><h3>server</h3><ul>
+      <li><code>main.py</code><span>Models, filters, routes</span></li>
+      <li><code>restocking.py</code><span>Restocking routes, logic</span></li>
+      <li><code>mock_data.py</code><span>JSON loader</span></li>
+      <li><code>data/</code><span>Mock datasets</span></li>
+      <li><code>generate_data.py</code><span>Order generator (outdated)</span></li>
+    </ul></div>
+    <div class="cell"><h3>Run it</h3><ul>
+      <li><code>cd server &amp;&amp; uv run python main.py</code></li>
+      <li><code>cd client &amp;&amp; npm run dev</code></li>
+      <li><code>tests/backend/</code><span>API tests</span></li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="gaps">
+  <div class="head"><b>06</b><div><h2>Known gaps</h2><p>Places where the code does not match what the architecture suggests.</p></div></div>
+  <div class="scroll">
+  <table>
+    <tr><th>Gap</th><th>Effect</th></tr>
+    <tr><td>The client calls <code>/api/tasks</code> and <code>/api/purchase-orders</code>, which the server does not define</td><td>Those requests fail</td></tr>
+    <tr><td><code>Dashboard.vue</code> uses a <code>PurchaseOrderModal</code> that does not exist</td><td>"Create PO" opens nothing</td></tr>
+    <tr><td><code>views/Backlog.vue</code> has no route</td><td>Page is unreachable</td></tr>
+    <tr><td><code>generate_data.py</code> uses different warehouses and categories from the current data</td><td>Regenerating would break filters</td></tr>
+    <tr><td>Several dashboard KPIs are hardcoded</td><td>They do not react to filters</td></tr>
+  </table>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Based on the working copy of branch <code>new_features</code>, including the uncommitted Restocking feature, December 2026.</div></footer>
+</body>
+</html>

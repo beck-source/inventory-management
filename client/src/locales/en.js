@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -129,6 +130,40 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan restocking orders from forecasted demand within your budget',
+    budget: 'Available Budget',
+    recommendations: 'Recommended Items',
+    placeOrder: 'Place Order',
+    placingOrder: 'Placing order...',
+    success: 'Order {orderNumber} submitted.',
+    viewOrders: 'View orders',
+    loadError: 'Failed to load recommendations.',
+    submitError: 'Failed to place the order.',
+    retry: 'Retry',
+    empty: 'No items can be ordered with this budget.',
+    totalCost: 'Total Cost',
+    remainingBudget: 'Remaining Budget',
+    days: '{count} days',
+    table: {
+      sku: 'SKU',
+      item: 'Item',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      lineCost: 'Line Cost',
+      leadTime: 'Lead Time'
+    }
+  },
+
+  submittedOrders: {
+    title: 'Submitted Orders',
+    empty: 'No restocking orders have been submitted yet.',
+    loadError: 'Failed to load submitted orders.',
+    leadTime: 'Delivery Lead Time'
+  },
+
   // Finance/Spending
   finance: {
     title: 'Finance Dashboard',
@@ -200,6 +235,7 @@ export default {
 
   // Statuses
   status: {
+    submitted: 'Submitted',
     delivered: 'Delivered',
     shipped: 'Shipped',
     processing: 'Processing',

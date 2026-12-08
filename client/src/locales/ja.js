@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -129,6 +130,40 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '予算内で需要予測に基づく補充発注を計画します',
+    budget: '利用可能な予算',
+    recommendations: '推奨品目',
+    placeOrder: '発注する',
+    placingOrder: '発注中...',
+    success: '注文 {orderNumber} を送信しました。',
+    viewOrders: '注文を表示',
+    loadError: '推奨品目の読み込みに失敗しました。',
+    submitError: '発注に失敗しました。',
+    retry: '再試行',
+    empty: 'この予算で発注できる品目はありません。',
+    totalCost: '合計金額',
+    remainingBudget: '残り予算',
+    days: '{count}日',
+    table: {
+      sku: 'SKU',
+      item: '品目',
+      quantity: '数量',
+      unitCost: '単価',
+      lineCost: '小計',
+      leadTime: 'リードタイム'
+    }
+  },
+
+  submittedOrders: {
+    title: '送信済みの補充注文',
+    empty: '送信された補充注文はまだありません。',
+    loadError: '送信済み注文の読み込みに失敗しました。',
+    leadTime: '配送リードタイム'
+  },
+
   // Finance/Spending
   finance: {
     title: '財務ダッシュボード',
@@ -200,6 +235,7 @@ export default {
 
   // Statuses
   status: {
+    submitted: '発注済み',
     delivered: '配達済み',
     shipped: '出荷済み',
     processing: '処理中',
@@ -328,6 +364,13 @@ export default {
 
   // Product Names
   productNames: {
+    'Industrial Widget Type A': '産業用ウィジェット タイプA',
+    'Steel Bearing Assembly': 'スチールベアリングアセンブリ',
+    'High-Temperature Gasket': '耐熱ガスケット',
+    'Electric Motor 5HP': '電動モーター 5HP',
+    'Oil Filter Cartridge': 'オイルフィルターカートリッジ',
+    'Pressure Relief Valve': '圧力逃し弁',
+    'Logic Controller Board': 'ロジックコントローラー基板',
     'Single Layer PCB Assembly': '単層PCB組立',
     'Dual Layer PCB Assembly': '二層PCB組立',
     'Multi Layer PCB Assembly': '多層PCB組立',
