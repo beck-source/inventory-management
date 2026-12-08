@@ -94,6 +94,7 @@ const selectLanguage = (locale) => {
 }
 
 .language-button {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -119,6 +120,8 @@ const selectLanguage = (locale) => {
 }
 
 .language-label {
+  flex: 1;
+  text-align: left;
   font-weight: 500;
 }
 
@@ -134,9 +137,10 @@ const selectLanguage = (locale) => {
 
 .dropdown-menu {
   position: absolute;
-  top: calc(100% + 0.5rem);
+  /* Footer of the sidebar: open upward, constrained to the sidebar width */
+  bottom: calc(100% + 0.5rem);
+  left: 0;
   right: 0;
-  min-width: 160px;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
@@ -179,5 +183,10 @@ const selectLanguage = (locale) => {
 .check-icon {
   color: #2563eb;
   flex-shrink: 0;
+}
+.language-button:focus-visible,
+.dropdown-item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 </style>

@@ -25,6 +25,9 @@ class TestDemandEndpoints:
             assert "forecasted_demand" in forecast
             assert "trend" in forecast
             assert "period" in forecast
+            assert "unit_cost" in forecast
+            assert "quantity_on_hand" in forecast
+            assert "lead_time_days" in forecast
 
     def test_demand_forecast_trends(self, client):
         """Test that demand forecasts have valid trend values."""

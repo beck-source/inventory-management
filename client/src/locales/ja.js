@@ -6,6 +6,11 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充',
+    reports: 'レポート',
+    openMenu: 'ナビゲーションを開く',
+    closeMenu: 'ナビゲーションを閉じる',
+    mainNavigation: 'メインナビゲーション',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -105,6 +110,17 @@ export default {
   orders: {
     title: '注文',
     description: '顧客注文の表示と管理',
+    submittedOrders: '発注済みの注文',
+    noSubmittedOrders: '発注済みの補充注文はまだありません',
+    submittedTable: {
+      orderNumber: '注文番号',
+      items: '品目',
+      total: '合計',
+      submitted: '発注日',
+      leadTime: 'リードタイム（日）',
+      expectedDelivery: '納品予定日',
+      status: 'ステータス'
+    },
     allOrders: 'すべての注文',
     totalOrders: '総注文数',
     totalRevenue: '総収益',
@@ -378,5 +394,33 @@ export default {
     'Premier Industries': 'プレミア工業',
     'Stellar Components Ltd': 'ステラコンポーネンツ',
     'Dynamic Systems Ltd': 'ダイナミックシステムズ'
+  },
+
+  // 補充
+  restocking: {
+    title: '補充',
+    description: '予算を設定し、需要予測を満たすために必要な在庫を発注します',
+    budget: '予算',
+    allocated: '割当済み',
+    remaining: '残額',
+    itemsSelected: '選択品目数',
+    table: {
+      select: '選択',
+      sku: 'SKU',
+      name: '品目',
+      forecastedDemand: '予測需要',
+      onHand: '在庫数',
+      shortfall: '不足数',
+      quantity: '発注数量',
+      unitCost: '単価',
+      lineTotal: '小計',
+      leadTime: 'リードタイム（日）'
+    },
+    longestLeadTime: '最長リードタイム: {days}日',
+    placeOrder: '発注する',
+    placing: '発注中...',
+    success: '注文 {orderNumber} を発注しました。納品予定日: {date}',
+    error: '発注に失敗しました',
+    noRecommendations: 'この予算では補充が必要な品目はありません'
   }
 }

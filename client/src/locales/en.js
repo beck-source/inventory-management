@@ -6,6 +6,11 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
+    reports: 'Reports',
+    openMenu: 'Open navigation',
+    closeMenu: 'Close navigation',
+    mainNavigation: 'Main navigation',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -105,6 +110,17 @@ export default {
   orders: {
     title: 'Orders',
     description: 'View and manage customer orders',
+    submittedOrders: 'Submitted Orders',
+    noSubmittedOrders: 'No restock orders submitted yet',
+    submittedTable: {
+      orderNumber: 'Order Number',
+      items: 'Items',
+      total: 'Total',
+      submitted: 'Submitted',
+      leadTime: 'Lead Time (days)',
+      expectedDelivery: 'Expected Delivery',
+      status: 'Status'
+    },
     allOrders: 'All Orders',
     totalOrders: 'Total Orders',
     totalRevenue: 'Total Revenue',
@@ -324,5 +340,33 @@ export default {
     filter: 'Filter',
     export: 'Export',
     items: 'items'
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Set a budget and order the stock needed to meet forecasted demand',
+    budget: 'Budget',
+    allocated: 'Allocated',
+    remaining: 'Remaining',
+    itemsSelected: 'Items Selected',
+    table: {
+      select: 'Select',
+      sku: 'SKU',
+      name: 'Item',
+      forecastedDemand: 'Forecasted Demand',
+      onHand: 'On Hand',
+      shortfall: 'Shortfall',
+      quantity: 'Order Qty',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time (days)'
+    },
+    longestLeadTime: 'Longest lead time: {days} days',
+    placeOrder: 'Place Order',
+    placing: 'Placing order...',
+    success: 'Order {orderNumber} submitted. Expected delivery: {date}',
+    error: 'Failed to submit order',
+    noRecommendations: 'No items need restocking at this budget'
   }
 }
