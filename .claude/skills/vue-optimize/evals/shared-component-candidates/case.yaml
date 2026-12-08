@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: shared-component-candidates
+expected_outcome: |
+  A reuse-focused report naming concrete shared components/composables (for example a base modal and a data-loading composable), with proposed props/slots/return values and the files they would replace; checks existing composables/utils first; no files modified.
