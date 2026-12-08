@@ -4,8 +4,8 @@
       <div v-if="isOpen && backlogItem" class="modal-overlay" @click="close">
         <div class="modal-container" @click.stop>
           <div class="modal-header">
-            <h3 class="modal-title">{{ mode === 'view' ? 'Purchase Order' : 'Create Purchase Order' }}</h3>
-            <button class="close-button" @click="close" aria-label="Close">
+            <h3 class="modal-title">{{ mode === 'view' ? t('poModal.viewTitle') : t('poModal.createTitle') }}</h3>
+            <button class="close-button" @click="close" :aria-label="t('poModal.close')">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                 <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               </svg>
@@ -14,46 +14,46 @@
 
           <div class="modal-body">
             <div class="item-summary">
-              <div class="item-name">{{ backlogItem.item_name }}</div>
-              <div class="item-sku">SKU: {{ backlogItem.item_sku }} &middot; Shortage: {{ shortage }} units</div>
+              <div class="item-name">{{ translateProductName(backlogItem.item_name) }}</div>
+              <div class="item-sku">{{ t('poModal.skuLine', { sku: backlogItem.item_sku, shortage }) }}</div>
             </div>
 
             <!-- View mode -->
             <template v-if="mode === 'view'">
-              <div v-if="loading" class="state-message">Loading purchase order...</div>
+              <div v-if="loading" class="state-message">{{ t('poModal.loading') }}</div>
               <div v-else-if="error" class="state-message error">{{ error }}</div>
               <div v-else-if="purchaseOrder" class="info-grid">
                 <div class="info-item">
-                  <div class="info-label">Supplier</div>
+                  <div class="info-label">{{ t('poModal.supplier') }}</div>
                   <div class="info-value">{{ purchaseOrder.supplier_name }}</div>
                 </div>
                 <div class="info-item">
-                  <div class="info-label">Status</div>
-                  <div class="info-value">{{ purchaseOrder.status || 'N/A' }}</div>
+                  <div class="info-label">{{ t('poModal.status') }}</div>
+                  <div class="info-value">{{ statusLabel }}</div>
                 </div>
                 <div class="info-item">
-                  <div class="info-label">Quantity</div>
-                  <div class="info-value">{{ purchaseOrder.quantity }} units</div>
+                  <div class="info-label">{{ t('poModal.quantity') }}</div>
+                  <div class="info-value">{{ t('poModal.units', { count: purchaseOrder.quantity }) }}</div>
                 </div>
                 <div class="info-item">
-                  <div class="info-label">Unit Cost</div>
+                  <div class="info-label">{{ t('poModal.unitCost') }}</div>
                   <div class="info-value">{{ formatMoney(purchaseOrder.unit_cost) }}</div>
                 </div>
                 <div class="info-item">
-                  <div class="info-label">Total</div>
+                  <div class="info-label">{{ t('poModal.total') }}</div>
                   <div class="info-value">{{ formatMoney(viewTotal) }}</div>
                 </div>
                 <div class="info-item">
-                  <div class="info-label">Expected Delivery</div>
+                  <div class="info-label">{{ t('poModal.expectedDelivery') }}</div>
                   <div class="info-value">{{ formatDate(purchaseOrder.expected_delivery_date) }}</div>
                 </div>
                 <div class="info-item">
-                  <div class="info-label">Created</div>
+                  <div class="info-label">{{ t('poModal.created') }}</div>
                   <div class="info-value">{{ formatDate(purchaseOrder.created_date) }}</div>
                 </div>
                 <div class="info-item full">
-                  <div class="info-label">Notes</div>
-                  <div class="info-value">{{ purchaseOrder.notes || 'None' }}</div>
+                  <div class="info-label">{{ t('poModal.notes') }}</div>
+                  <div class="info-value">{{ purchaseOrder.notes || t('poModal.none') }}</div>
                 </div>
               </div>
             </template>
@@ -61,36 +61,37 @@
             <!-- Create mode -->
             <form v-else id="po-form" class="po-form" @submit.prevent="submit">
               <div class="form-field">
-                <label for="po-supplier">Supplier</label>
+                <label for="po-supplier">{{ t('poModal.supplier') }}</label>
                 <input id="po-supplier" v-model.trim="form.supplier_name" type="text" required />
               </div>
               <div class="form-row">
                 <div class="form-field">
-                  <label for="po-quantity">Quantity</label>
+                  <label for="po-quantity">{{ t('poModal.quantity') }}</label>
                   <input id="po-quantity" v-model.number="form.quantity" type="number" min="1" step="1" required />
                 </div>
                 <div class="form-field">
-                  <label for="po-cost">Unit Cost</label>
+                  <label for="po-cost">{{ t('poModal.unitCostUsd') }}</label>
                   <input id="po-cost" v-model.number="form.unit_cost" type="number" min="0" step="0.01" required />
                 </div>
               </div>
               <div class="form-field">
-                <label for="po-date">Expected Delivery Date</label>
+                <label for="po-date">{{ t('poModal.expectedDeliveryDate') }}</label>
                 <input id="po-date" v-model="form.expected_delivery_date" type="date" :min="today" required />
-                <div v-if="isPastDate" class="field-error">Delivery date cannot be in the past.</div>
+                <div v-if="isPastDate" class="field-error">{{ t('poModal.pastDate') }}</div>
               </div>
               <div class="form-field">
-                <label for="po-notes">Notes (optional)</label>
+                <label for="po-notes">{{ t('poModal.notesOptional') }}</label>
                 <textarea id="po-notes" v-model="form.notes" rows="3"></textarea>
               </div>
-              <div class="total-line">Total: {{ formatMoney(formTotal) }}</div>
+              <div class="field-hint">{{ t('poModal.usdHint') }}</div>
+              <div class="total-line">{{ t('poModal.total') }}: {{ formTotalLabel }}</div>
               <div v-if="error" class="state-message error">{{ error }}</div>
             </form>
           </div>
 
           <div class="modal-footer">
             <button class="btn-secondary" type="button" @click="close">
-              {{ mode === 'view' ? 'Close' : 'Cancel' }}
+              {{ mode === 'view' ? t('poModal.close') : t('poModal.cancel') }}
             </button>
             <button
               v-if="mode !== 'view'"
@@ -99,7 +100,7 @@
               form="po-form"
               :disabled="!isValid || submitting"
             >
-              {{ submitting ? 'Creating...' : 'Create Purchase Order' }}
+              {{ submitting ? t('poModal.submitting') : t('poModal.submit') }}
             </button>
           </div>
         </div>
@@ -111,6 +112,8 @@
 <script>
 import { ref, reactive, computed, watch } from 'vue'
 import { api } from '../api'
+import { useI18n } from '../composables/useI18n'
+import { formatCurrencyWithDecimals } from '../utils/currency'
 
 export default {
   name: 'PurchaseOrderModal',
@@ -121,6 +124,7 @@ export default {
   },
   emits: ['close', 'po-created'],
   setup(props, { emit }) {
+    const { t, currentLocale, currentCurrency, translateProductName } = useI18n()
     const loading = ref(false)
     const submitting = ref(false)
     const error = ref(null)
@@ -183,8 +187,8 @@ export default {
       } catch (err) {
         console.error('Failed to load purchase order:', err)
         error.value = err.response?.status === 404
-          ? 'No purchase order found for this item.'
-          : 'Failed to load purchase order.'
+          ? t('poModal.notFound')
+          : t('poModal.loadFailed')
       } finally {
         loading.value = false
       }
@@ -226,7 +230,7 @@ export default {
         console.error('Failed to create purchase order:', err)
         error.value = err.response?.data?.detail && typeof err.response.data.detail === 'string'
           ? err.response.data.detail
-          : 'Failed to create purchase order.'
+          : t('poModal.createFailed')
       } finally {
         submitting.value = false
       }
@@ -234,23 +238,46 @@ export default {
 
     const close = () => emit('close')
 
+    // Money display follows the active currency (JPY is a fixed-rate conversion of USD).
+    // The API is USD-only, so the unit cost INPUT stays in USD (labelled "(USD)" with a hint)
+    // and form.unit_cost is POSTed untouched. Converting on input would introduce rounding
+    // (yen / 150 rarely gives clean cents). Everything shown is derived from the same USD value.
     const formatMoney = (value) => {
       const n = Number(value)
-      if (!isFinite(n)) return 'N/A'
-      return n.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+      if (!isFinite(n)) return t('common.noData')
+      return formatCurrencyWithDecimals(n, currentCurrency.value, 2)
     }
 
+    // In JPY mode, also show the USD amount so the total visibly matches the USD cost entered
+    const formTotalLabel = computed(() => {
+      const converted = formatMoney(formTotal.value)
+      return currentCurrency.value === 'USD'
+        ? converted
+        : `${converted} (${formatCurrencyWithDecimals(formTotal.value, 'USD', 2)})`
+    })
+
+    // Known statuses (e.g. Pending) are translated; unknown values fall back to the raw text
+    const statusLabel = computed(() => {
+      const status = purchaseOrder.value?.status
+      if (!status) return t('common.noData')
+      const key = `poModal.statusValues.${String(status).toLowerCase()}`
+      const label = t(key)
+      return label === key ? status : label
+    })
+
     const formatDate = (dateString) => {
-      if (!dateString) return 'N/A'
+      if (!dateString) return t('common.noData')
       const date = new Date(dateString)
-      if (isNaN(date.getTime())) return 'N/A'
-      return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+      if (isNaN(date.getTime())) return t('common.noData')
+      const locale = currentLocale.value === 'ja' ? 'ja-JP' : 'en-US'
+      return date.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' })
     }
 
     return {
       loading, submitting, error, purchaseOrder, form,
       shortage, isValid, isPastDate, today, formTotal, viewTotal,
-      submit, close, formatMoney, formatDate
+      submit, close, formatMoney, formatDate, formTotalLabel, statusLabel,
+      t, translateProductName
     }
   }
 }
@@ -390,6 +417,11 @@ export default {
   font-weight: 600;
   color: #0f172a;
   text-align: right;
+}
+
+.field-hint {
+  color: #64748b;
+  font-size: 0.8125rem;
 }
 
 .state-message {

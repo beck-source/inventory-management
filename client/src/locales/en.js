@@ -7,6 +7,7 @@ export default {
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
     restocking: 'Restocking',
+    reports: 'Reports',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -354,6 +355,42 @@ export default {
     english: 'English',
     japanese: 'Japanese',
     selectLanguage: 'Select Language'
+  },
+
+  // Purchase order modal (create/view)
+  poModal: {
+    createTitle: 'Create Purchase Order',
+    viewTitle: 'Purchase Order',
+    createPo: 'Create PO',
+    viewPo: 'View PO',
+    actions: 'Actions',
+    skuLine: 'SKU: {sku} · Shortage: {shortage} units',
+    supplier: 'Supplier',
+    quantity: 'Quantity',
+    unitCost: 'Unit Cost',
+    unitCostUsd: 'Unit Cost (USD)',
+    expectedDeliveryDate: 'Expected Delivery Date',
+    expectedDelivery: 'Expected Delivery',
+    notes: 'Notes',
+    notesOptional: 'Notes (optional)',
+    status: 'Status',
+    total: 'Total',
+    created: 'Created',
+    none: 'None',
+    units: '{count} units',
+    loading: 'Loading purchase order...',
+    notFound: 'No purchase order found for this item.',
+    loadFailed: 'Failed to load purchase order.',
+    createFailed: 'Failed to create purchase order.',
+    pastDate: 'Delivery date cannot be in the past.',
+    cancel: 'Cancel',
+    close: 'Close',
+    submit: 'Create Purchase Order',
+    submitting: 'Creating...',
+    usdHint: 'Enter the unit cost in USD (the purchase order is recorded in USD).',
+    statusValues: {
+      pending: 'Pending'
+    }
   },
 
   // Common

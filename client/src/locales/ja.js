@@ -7,6 +7,7 @@ export default {
     finance: '財務',
     demandForecast: '需要予測',
     restocking: '補充',
+    reports: 'レポート',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -356,6 +357,42 @@ export default {
     selectLanguage: '言語を選択'
   },
 
+  // 発注書モーダル(作成/表示)
+  poModal: {
+    createTitle: '発注書の作成',
+    viewTitle: '発注書',
+    createPo: '発注書作成',
+    viewPo: '発注書を表示',
+    actions: '操作',
+    skuLine: 'SKU: {sku} · 不足数: {shortage}個',
+    supplier: '仕入先',
+    quantity: '数量',
+    unitCost: '単価',
+    unitCostUsd: '単価(USD)',
+    expectedDeliveryDate: '納品予定日',
+    expectedDelivery: '納品予定',
+    notes: '備考',
+    notesOptional: '備考(任意)',
+    status: 'ステータス',
+    total: '合計',
+    created: '作成日',
+    none: 'なし',
+    units: '{count}個',
+    loading: '発注書を読み込み中...',
+    notFound: 'この品目の発注書が見つかりません。',
+    loadFailed: '発注書の読み込みに失敗しました。',
+    createFailed: '発注書の作成に失敗しました。',
+    pastDate: '納品予定日に過去の日付は指定できません。',
+    cancel: 'キャンセル',
+    close: '閉じる',
+    submit: '発注書を作成',
+    submitting: '作成中...',
+    usdHint: '単価は米ドル(USD)で入力してください(発注書はUSDで記録されます)。',
+    statusValues: {
+      pending: '保留中'
+    }
+  },
+
   // Common
   common: {
     loading: '読み込み中...',
@@ -404,7 +441,25 @@ export default {
     '48V DC Power Supply Unit': '48V DC電源ユニット',
     'USB-C PD 100W Power Supply': 'USB-C PD 100W電源',
     'Battery Backup Power Supply': 'バッテリバックアップ電源',
-    'Adjustable Bench Power Supply': '可変ベンチ電源'
+    'Adjustable Bench Power Supply': '可変ベンチ電源',
+    'Electric Motor 3HP': '電動モータ3HP',
+    'Electric Motor 5HP': '電動モータ5HP',
+    'Electric Motor 10HP': '電動モータ10HP',
+    'Industrial Widget Type A': '産業用ウィジェットA型',
+    'Industrial Widget Type B': '産業用ウィジェットB型',
+    'Industrial Widget Type C': '産業用ウィジェットC型',
+    'Oil Filter Cartridge': 'オイルフィルターカートリッジ',
+    'Air Filter Cartridge': 'エアフィルターカートリッジ',
+    'Fuel Filter Cartridge': '燃料フィルターカートリッジ',
+    'High-Temperature Gasket': '耐熱ガスケット',
+    'Standard Gasket': '標準ガスケット',
+    'Heavy Duty Gasket': '重荷重用ガスケット',
+    'Logic Controller Board': 'ロジックコントローラ基板',
+    'Pressure Relief Valve': '圧力逃し弁',
+    'Ball Valve': 'ボールバルブ',
+    'Gate Valve': 'ゲートバルブ',
+    'Steel Bearing Assembly': 'スチールベアリングアセンブリ',
+    'Ceramic Bearing Assembly': 'セラミックベアリングアセンブリ'
   },
 
   // Customer Names

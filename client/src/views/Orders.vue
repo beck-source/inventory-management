@@ -363,4 +363,14 @@ export default {
   font-size: 0.813rem;
   color: #64748b;
 }
+
+/* Submitted orders card: its table has few rows, so an absolutely positioned dropdown is
+   clipped by the .table-container overflow. Render the list inline in the cell instead. */
+.submitted-orders .items-dropdown {
+  position: static;
+  min-width: 0;
+  max-width: none;
+  box-shadow: none;
+  margin-top: 0.5rem;
+}
 </style>
