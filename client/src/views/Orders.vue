@@ -75,6 +75,46 @@
         </div>
       </div>
     </div>
+
+    <!-- Submitted restock orders: independent of global filters and of the main loading/error state -->
+    <div class="card submitted-orders">
+      <div class="card-header">
+        <h3 class="card-title">{{ t('orders.submittedOrders') }}</h3>
+      </div>
+      <div v-if="submittedLoading" class="loading">{{ t('common.loading') }}</div>
+      <div v-else-if="submittedError" class="error">{{ t('orders.submittedLoadError') }}</div>
+      <div v-else-if="!submittedOrders.length" class="submitted-empty">{{ t('orders.noSubmittedOrders') }}</div>
+      <div v-else class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ t('orders.table.orderNumber') }}</th>
+              <th>{{ t('orders.table.items') }}</th>
+              <th>{{ t('orders.table.totalValue') }}</th>
+              <th>{{ t('orders.table.orderDate') }}</th>
+              <th>{{ t('orders.table.expectedDelivery') }}</th>
+              <th>{{ t('orders.leadTime') }}</th>
+              <th>{{ t('orders.table.status') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="order in submittedOrders" :key="order.order_number">
+              <td><strong>{{ order.order_number }}</strong></td>
+              <td>{{ t('orders.itemsCount', { count: (order.items || []).length }) }}</td>
+              <td><strong>{{ formatMoney(order.total_value) }}</strong></td>
+              <td>{{ formatPlainDate(order.order_date) }}</td>
+              <td>{{ formatPlainDate(order.expected_delivery) }}</td>
+              <td>{{ t('orders.leadTimeDays', { days: order.lead_time_days }) }}</td>
+              <td>
+                <span :class="['badge', getOrderStatusClass(order.status)]">
+                  {{ t(`status.${String(order.status).toLowerCase()}`) }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -83,6 +123,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrency } from '../utils/currency'
 
 export default {
   name: 'Orders',
@@ -153,9 +194,50 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    // Submitted restock orders: loaded once on mount, not tied to filters.
+    // Failure yields an empty list plus submittedError, so it cannot break the rest of the page
+    // and is not mistaken for "no submitted orders".
+    const submittedOrders = ref([])
+    const submittedLoading = ref(true)
+    const submittedError = ref(false)
+    const loadSubmittedOrders = async () => {
+      try {
+        const data = await api.getRestockOrders()
+        submittedOrders.value = Array.isArray(data) ? data : []
+        submittedError.value = false
+      } catch (err) {
+        console.error('Failed to load submitted orders:', err)
+        submittedOrders.value = []
+        submittedError.value = true
+      } finally {
+        submittedLoading.value = false
+      }
+    }
+
+    const formatMoney = (usd) => formatCurrency(Number(usd) || 0, currentCurrency.value)
+
+    // API dates are plain YYYY-MM-DD; build a local date from the parts to avoid UTC day shifts
+    const formatPlainDate = (value) => {
+      const { currentLocale } = useI18n()
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value || '')
+      const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(value)
+      if (isNaN(d.getTime())) return value || ''
+      return d.toLocaleDateString(currentLocale.value === 'ja' ? 'ja-JP' : 'en-US', {
+        year: 'numeric', month: 'short', day: 'numeric'
+      })
+    }
+
+    onMounted(() => {
+      loadOrders()
+      loadSubmittedOrders()
+    })
 
     return {
+      submittedOrders,
+      submittedLoading,
+      submittedError,
+      formatMoney,
+      formatPlainDate,
       t,
       loading,
       error,
@@ -172,6 +254,16 @@ export default {
 </script>
 
 <style scoped>
+.submitted-orders {
+  margin-top: 1.5rem;
+}
+
+.submitted-empty {
+  padding: 2rem;
+  text-align: center;
+  color: #64748b;
+}
+
 /* Fixed table layout to prevent column shifting */
 .orders-table {
   table-layout: fixed;

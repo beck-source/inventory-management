@@ -1,7 +1,9 @@
+import itertools
+from datetime import date, timedelta
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -89,6 +91,46 @@ class DemandForecast(BaseModel):
     forecasted_demand: int
     trend: str
     period: str
+    unit_cost: float
+    lead_time_days: int
+    supplier: str
+
+class RestockItem(BaseModel):
+    sku: str
+    quantity: int = Field(gt=0)
+
+class CreateRestockOrderRequest(BaseModel):
+    budget: float = Field(ge=0)
+    items: List[RestockItem] = Field(min_length=1)
+
+class SubmittedOrderItem(BaseModel):
+    sku: str
+    name: str
+    quantity: int
+    unit_cost: float
+    line_total: float
+    lead_time_days: int
+
+class SubmittedOrder(BaseModel):
+    id: str
+    order_number: str
+    items: List[SubmittedOrderItem]
+    total_value: float
+    budget: float
+    lead_time_days: int
+    order_date: str
+    expected_delivery: str
+    status: str
+
+# Restock orders live in their own list, not in `orders`, so dashboard totals,
+# quarterly reports and existing tests (which assume the seeded orders) are unaffected.
+# In-memory only: cleared on server restart.
+submitted_orders: list = []
+
+# Monotonic id source. len(submitted_orders)+1 could hand the same number to two
+# concurrent requests (sync endpoints run in a threadpool); next() on a count is atomic
+# under the GIL. Not reset between tests, so tests must not assert on the sequence number.
+_restock_seq = itertools.count(1)
 
 class BacklogItem(BaseModel):
     id: str
@@ -165,6 +207,64 @@ def get_order(order_id: str):
 def get_demand_forecasts():
     """Get demand forecasts"""
     return demand_forecasts
+
+@app.post("/api/restocking/orders", response_model=SubmittedOrder, status_code=201)
+def create_restock_order(request: CreateRestockOrderRequest):
+    """Place a restock order for items from the demand forecast"""
+    # One line per SKU: duplicates would create two lines for the same item and make
+    # the quantity the user sees differ from what was ordered, so reject rather than merge.
+    skus = [i.sku for i in request.items]
+    duplicates = sorted({s for s in skus if skus.count(s) > 1})
+    if duplicates:
+        raise HTTPException(status_code=422, detail=f"Duplicate SKU in order: {', '.join(duplicates)}")
+
+    forecasts_by_sku = {f["item_sku"]: f for f in demand_forecasts}
+    order_items = []
+    for item in request.items:
+        forecast = forecasts_by_sku.get(item.sku)
+        if not forecast:
+            raise HTTPException(status_code=404, detail=f"Unknown SKU {item.sku}")
+        # Price comes from server-side data; the client only sends sku + quantity,
+        # so a tampered request cannot change what an item costs.
+        unit_cost = forecast["unit_cost"]
+        order_items.append({
+            "sku": item.sku,
+            "name": forecast["item_name"],
+            "quantity": item.quantity,
+            "unit_cost": unit_cost,
+            "line_total": round(unit_cost * item.quantity, 2),
+            "lead_time_days": forecast["lead_time_days"],
+        })
+
+    total_value = round(sum(i["line_total"] for i in order_items), 2)
+    if total_value > request.budget:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Order total {total_value} exceeds budget {request.budget}"
+        )
+
+    # One order ships as a unit, so it is only complete when the slowest supplier delivers.
+    lead_time_days = max(i["lead_time_days"] for i in order_items)
+    today = date.today()
+    seq = next(_restock_seq)
+    order = {
+        "id": f"RST-{seq}",
+        "order_number": f"RST-{today.year}-{seq:04d}",
+        "items": order_items,
+        "total_value": total_value,
+        "budget": request.budget,
+        "lead_time_days": lead_time_days,
+        "order_date": today.isoformat(),
+        "expected_delivery": (today + timedelta(days=lead_time_days)).isoformat(),
+        "status": "Submitted",
+    }
+    submitted_orders.append(order)
+    return order
+
+@app.get("/api/restocking/orders", response_model=List[SubmittedOrder])
+def get_restock_orders():
+    """Get submitted restock orders, newest first"""
+    return list(reversed(submitted_orders))
 
 @app.get("/api/backlog", response_model=List[BacklogItem])
 def get_backlog():

@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -126,7 +127,12 @@ export default {
       status: 'Status',
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
-    }
+    },
+    submittedOrders: 'Submitted Orders',
+    noSubmittedOrders: 'No restock orders have been submitted yet',
+    submittedLoadError: 'Could not load submitted orders',
+    leadTime: 'Lead Time',
+    leadTimeDays: '{days} days'
   },
 
   // Finance/Spending
@@ -188,6 +194,36 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Set a budget and order the items the demand forecast says you need',
+    budget: 'Budget',
+    budgetHint: 'Drag to set how much you want to spend',
+    recommendedItems: 'Recommended Items',
+    estimatedSpend: 'Estimated Spend',
+    remaining: 'Remaining Budget',
+    estLeadTime: 'Est. Lead Time',
+    leadTimeDays: '{days} days',
+    noItems: 'Increase the budget to see recommended items',
+    placeOrder: 'Place Order',
+    placing: 'Placing order...',
+    orderSuccess: 'Order {orderNumber} submitted. Expected delivery: {date}',
+    viewOrders: 'View in Orders',
+    orderError: 'Could not place the order. Please try again.',
+    loadError: 'Could not load demand forecasts.',
+    table: {
+      sku: 'SKU',
+      itemName: 'Item Name',
+      trend: 'Trend',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time',
+      supplier: 'Supplier'
+    }
+  },
+
   // Filters
   filters: {
     timePeriod: 'Time Period',
@@ -200,6 +236,7 @@ export default {
 
   // Statuses
   status: {
+    submitted: 'Submitted',
     delivered: 'Delivered',
     shipped: 'Shipped',
     processing: 'Processing',
