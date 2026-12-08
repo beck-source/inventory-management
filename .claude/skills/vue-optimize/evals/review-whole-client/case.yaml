@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: review-whole-client
+expected_outcome: |
+  A prioritized report with file:line references covering duplicated modal styles/markup across the *DetailModal components, static route imports in main.js, and the size of Dashboard.vue; no files modified.

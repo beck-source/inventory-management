@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -126,7 +127,12 @@ export default {
       status: 'ステータス',
       expectedDelivery: '予定配達日',
       actualDelivery: '実際の配達日'
-    }
+    },
+    submittedOrders: '発注済み注文',
+    noSubmittedOrders: '補充発注はまだ送信されていません',
+    submittedLoadError: '発注済み注文を読み込めませんでした',
+    leadTime: 'リードタイム',
+    leadTimeDays: '{days}日'
   },
 
   // Finance/Spending
@@ -188,6 +194,36 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '予算を設定し、需要予測に基づく必要品目を発注します',
+    budget: '予算',
+    budgetHint: 'ドラッグして支出額を設定してください',
+    recommendedItems: '推奨品目',
+    estimatedSpend: '見積支出額',
+    remaining: '残り予算',
+    estLeadTime: '想定リードタイム',
+    leadTimeDays: '{days}日',
+    noItems: '予算を増やすと推奨品目が表示されます',
+    placeOrder: '発注する',
+    placing: '発注中...',
+    orderSuccess: '注文 {orderNumber} を送信しました。配達予定日: {date}',
+    viewOrders: '注文で確認',
+    orderError: '発注できませんでした。もう一度お試しください。',
+    loadError: '需要予測を読み込めませんでした。',
+    table: {
+      sku: 'SKU',
+      itemName: '品名',
+      trend: 'トレンド',
+      quantity: '数量',
+      unitCost: '単価',
+      lineTotal: '小計',
+      leadTime: 'リードタイム',
+      supplier: '仕入先'
+    }
+  },
+
   // Filters
   filters: {
     timePeriod: '期間',
@@ -200,6 +236,7 @@ export default {
 
   // Statuses
   status: {
+    submitted: '発注済み',
     delivered: '配達済み',
     shipped: '出荷済み',
     processing: '処理中',
