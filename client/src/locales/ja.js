@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '再入荷',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -125,7 +126,46 @@ export default {
       totalValue: '合計金額',
       status: 'ステータス',
       expectedDelivery: '予定配達日',
-      actualDelivery: '実際の配達日'
+      actualDelivery: '実際の配達日',
+      submitted: '送信日',
+      leadTime: 'リードタイム'
+    },
+    submittedOrders: '再入荷注文',
+    submittedOrdersDescription: '再入荷タブから送信された注文',
+    noSubmittedOrders: '送信済みの再入荷注文はありません'
+  },
+
+  // Restocking
+  restocking: {
+    title: '再入荷',
+    description: '予算を設定すると、需要予測に基づく再入荷候補が表示されます',
+    budget: '予算',
+    budgetHint: 'スライダーで予算を設定すると、候補が更新されます。',
+    allocated: '配分額',
+    remaining: '残額',
+    itemsSelected: '選択品目数',
+    selectedTotal: '選択合計',
+    nothingRecommended: 'この予算で推奨される再入荷はありません',
+    overBudget: '選択合計が予算を超えています',
+    placeOrder: '発注する',
+    placing: '発注中...',
+    orderPlaced: '注文 {orderNumber} を送信しました。予定配達まで {days} 日です。',
+    viewOrders: '注文一覧で見る',
+    loadError: '推奨の読み込みに失敗しました',
+    submitError: '発注に失敗しました',
+    days: '{count}日',
+    table: {
+      select: '選択',
+      sku: 'SKU',
+      name: '品目',
+      trend: '傾向',
+      onHand: '在庫数',
+      forecast: '予測需要',
+      shortfall: '不足数',
+      quantity: '発注数',
+      unitCost: '単価',
+      lineCost: '小計',
+      leadTime: 'リードタイム'
     }
   },
 
@@ -206,7 +246,8 @@ export default {
     backordered: 'バックオーダー',
     inStock: '在庫あり',
     lowStock: '在庫僅少',
-    adequate: '適量'
+    adequate: '適量',
+    submitted: '送信済み'
   },
 
   // Trends

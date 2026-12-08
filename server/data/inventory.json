@@ -382,5 +382,101 @@
     "unit_cost": 185.50,
     "location": "Warehouse C-11",
     "last_updated": "2025-09-21T15:20:00"
+  },
+  {
+    "id": "33",
+    "sku": "WDG-001",
+    "name": "Industrial Widget Type A",
+    "category": "Actuators",
+    "warehouse": "San Francisco",
+    "quantity_on_hand": 120,
+    "reorder_point": 200,
+    "unit_cost": 18.5,
+    "location": "Warehouse A-18",
+    "last_updated": "2025-09-30T09:00:00"
+  },
+  {
+    "id": "34",
+    "sku": "BRG-102",
+    "name": "Steel Bearing Assembly",
+    "category": "Actuators",
+    "warehouse": "London",
+    "quantity_on_hand": 60,
+    "reorder_point": 100,
+    "unit_cost": 42.0,
+    "location": "Warehouse B-18",
+    "last_updated": "2025-09-30T09:00:00"
+  },
+  {
+    "id": "35",
+    "sku": "GSK-203",
+    "name": "High-Temperature Gasket",
+    "category": "Actuators",
+    "warehouse": "Tokyo",
+    "quantity_on_hand": 200,
+    "reorder_point": 250,
+    "unit_cost": 6.75,
+    "location": "Warehouse C-12",
+    "last_updated": "2025-09-30T09:00:00"
+  },
+  {
+    "id": "36",
+    "sku": "MTR-304",
+    "name": "Electric Motor 5HP",
+    "category": "Actuators",
+    "warehouse": "Tokyo",
+    "quantity_on_hand": 40,
+    "reorder_point": 20,
+    "unit_cost": 310.0,
+    "location": "Warehouse C-13",
+    "last_updated": "2025-09-30T09:00:00"
+  },
+  {
+    "id": "37",
+    "sku": "FLT-405",
+    "name": "Oil Filter Cartridge",
+    "category": "Controllers",
+    "warehouse": "San Francisco",
+    "quantity_on_hand": 300,
+    "reorder_point": 400,
+    "unit_cost": 12.25,
+    "location": "Warehouse A-19",
+    "last_updated": "2025-09-30T09:00:00"
+  },
+  {
+    "id": "38",
+    "sku": "VLV-506",
+    "name": "Pressure Relief Valve",
+    "category": "Actuators",
+    "warehouse": "Tokyo",
+    "quantity_on_hand": 90,
+    "reorder_point": 60,
+    "unit_cost": 64.0,
+    "location": "Warehouse C-14",
+    "last_updated": "2025-09-30T09:00:00"
+  },
+  {
+    "id": "39",
+    "sku": "SNR-420",
+    "name": "Temperature Sensor Module",
+    "category": "Sensors",
+    "warehouse": "London",
+    "quantity_on_hand": 110,
+    "reorder_point": 90,
+    "unit_cost": 28.4,
+    "location": "Warehouse B-19",
+    "last_updated": "2025-09-30T09:00:00"
+  },
+  {
+    "id": "40",
+    "sku": "CTL-330",
+    "name": "Logic Controller Board",
+    "category": "Controllers",
+    "warehouse": "Tokyo",
+    "quantity_on_hand": 80,
+    "reorder_point": 50,
+    "unit_cost": 210.0,
+    "location": "Warehouse C-15",
+    "last_updated": "2025-09-30T09:00:00"
   }
 ]
