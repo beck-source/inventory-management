@@ -42,6 +42,9 @@ cd client
 npm install && npm run dev
 ```
 
+## Code Comments
+- Always document non-obvious logic changes with comments: explain the why, the edge case covered, or what must not break. Skip comments for self-explanatory changes such as renames or literal edits.
+
 ## Key Patterns
 
 **Filter System**: 4 filters (Time Period, Warehouse, Category, Order Status) apply to all data via query params

@@ -6,8 +6,33 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
+  },
+
+  // Restocking tab
+  restocking: {
+    title: '補充発注',
+    description: '需要予測をもとに、予算内で補充発注を計画します',
+    budget: '利用可能な予算',
+    recommended: '推奨品目',
+    noRecommendations: 'この予算内で補充が必要な品目はありません',
+    forecastDemand: '予測需要',
+    onHand: '在庫数',
+    shortfall: '不足数',
+    unitCost: '単価',
+    lineCost: '金額',
+    leadTime: 'リードタイム',
+    days: '{count}日',
+    orderTotal: '発注合計',
+    remaining: '残りの予算',
+    longestLead: '納品リードタイム',
+    placeOrder: '発注する',
+    placing: '発注中...',
+    selectAtLeastOne: '発注する品目を1つ以上選択してください',
+    orderPlaced: '注文 {orderNumber} を送信しました。納品予定日は {date} です。',
+    orderFailed: '注文を送信できませんでした: {error}'
   },
 
   // Dashboard
@@ -106,6 +131,18 @@ export default {
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
+    submittedOrders: {
+      title: '送信済みの発注',
+      description: '補充発注タブから送信された発注',
+      orderNumber: '注文番号',
+      submittedAt: '送信日時',
+      items: '品目',
+      totalCost: '合計金額',
+      leadTime: 'リードタイム',
+      expectedDelivery: '納品予定日',
+      status: '送信済み',
+      empty: '送信済みの補充発注はまだありません'
+    },
     totalOrders: '総注文数',
     totalRevenue: '総収益',
     avgOrderValue: '平均注文額',
