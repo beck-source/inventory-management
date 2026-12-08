@@ -1,43 +1,31 @@
 <template>
   <div class="app">
-    <header class="top-nav">
-      <div class="nav-container">
-        <div class="logo">
-          <h1>{{ t('nav.companyName') }}</h1>
-          <span class="subtitle">{{ t('nav.subtitle') }}</span>
-        </div>
-        <nav class="nav-tabs">
-          <router-link to="/" :class="{ active: $route.path === '/' }">
-            {{ t('nav.overview') }}
-          </router-link>
-          <router-link to="/inventory" :class="{ active: $route.path === '/inventory' }">
-            {{ t('nav.inventory') }}
-          </router-link>
-          <router-link to="/orders" :class="{ active: $route.path === '/orders' }">
-            {{ t('nav.orders') }}
-          </router-link>
-          <router-link to="/spending" :class="{ active: $route.path === '/spending' }">
-            {{ t('nav.finance') }}
-          </router-link>
-          <router-link to="/demand" :class="{ active: $route.path === '/demand' }">
-            {{ t('nav.demandForecast') }}
-          </router-link>
-          <router-link to="/reports" :class="{ active: $route.path === '/reports' }">
-            Reports
-          </router-link>
-        </nav>
-        <LanguageSwitcher />
-        <ProfileMenu
-          @show-profile-details="showProfileDetails = true"
-          @show-tasks="showTasks = true"
-        />
-      </div>
-    </header>
-    <FilterBar />
-    <main class="main-content">
-      <router-view />
-    </main>
+    <!-- Sidebar Navigation -->
+    <SidebarNav />
 
+    <!-- Main Layout -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <MainHeader
+        @show-profile-details="showProfileDetails = true"
+        @show-tasks="showTasks = true"
+      />
+
+      <!-- Filters Sidebar -->
+      <div class="layout-with-filters">
+        <!-- Main Content Area -->
+        <main class="main-content">
+          <router-view />
+        </main>
+
+        <!-- Filters Panel -->
+        <aside class="filters-sidebar">
+          <SidebarFilterBar />
+        </aside>
+      </div>
+    </div>
+
+    <!-- Modals -->
     <ProfileDetailsModal
       :is-open="showProfileDetails"
       @close="showProfileDetails = false"
@@ -59,7 +47,9 @@ import { ref, onMounted, computed } from 'vue'
 import { api } from './api'
 import { useAuth } from './composables/useAuth'
 import { useI18n } from './composables/useI18n'
-import FilterBar from './components/FilterBar.vue'
+import SidebarNav from './components/SidebarNav.vue'
+import MainHeader from './components/MainHeader.vue'
+import SidebarFilterBar from './components/SidebarFilterBar.vue'
 import ProfileMenu from './components/ProfileMenu.vue'
 import ProfileDetailsModal from './components/ProfileDetailsModal.vue'
 import TasksModal from './components/TasksModal.vue'
@@ -68,7 +58,9 @@ import LanguageSwitcher from './components/LanguageSwitcher.vue'
 export default {
   name: 'App',
   components: {
-    FilterBar,
+    SidebarNav,
+    MainHeader,
+    SidebarFilterBar,
     ProfileMenu,
     ProfileDetailsModal,
     TasksModal,
@@ -81,7 +73,6 @@ export default {
     const showTasks = ref(false)
     const apiTasks = ref([])
 
-    // Merge mock tasks from currentUser with API tasks
     const tasks = computed(() => {
       return [...currentUser.value.tasks, ...apiTasks.value]
     })
@@ -97,7 +88,6 @@ export default {
     const addTask = async (taskData) => {
       try {
         const newTask = await api.createTask(taskData)
-        // Add new task to the beginning of the array
         apiTasks.value.unshift(newTask)
       } catch (err) {
         console.error('Failed to add task:', err)
@@ -106,17 +96,14 @@ export default {
 
     const deleteTask = async (taskId) => {
       try {
-        // Check if it's a mock task (from currentUser)
         const isMockTask = currentUser.value.tasks.some(t => t.id === taskId)
 
         if (isMockTask) {
-          // Remove from mock tasks
           const index = currentUser.value.tasks.findIndex(t => t.id === taskId)
           if (index !== -1) {
             currentUser.value.tasks.splice(index, 1)
           }
         } else {
-          // Remove from API tasks
           await api.deleteTask(taskId)
           apiTasks.value = apiTasks.value.filter(t => t.id !== taskId)
         }
@@ -127,14 +114,11 @@ export default {
 
     const toggleTask = async (taskId) => {
       try {
-        // Check if it's a mock task (from currentUser)
         const mockTask = currentUser.value.tasks.find(t => t.id === taskId)
 
         if (mockTask) {
-          // Toggle mock task status
           mockTask.status = mockTask.status === 'pending' ? 'completed' : 'pending'
         } else {
-          // Toggle API task
           const updatedTask = await api.toggleTask(taskId)
           const index = apiTasks.value.findIndex(t => t.id === taskId)
           if (index !== -1) {
@@ -168,7 +152,7 @@ export default {
   box-sizing: border-box;
 }
 
-body {
+html, body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   background: #f8fafc;
   color: #1e293b;
@@ -178,100 +162,39 @@ body {
 
 .app {
   display: flex;
-  flex-direction: column;
   min-height: 100vh;
 }
 
-.top-nav {
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-.nav-container {
-  max-width: 1600px;
-  margin: 0 auto;
+.main-wrapper {
+  flex: 1;
   display: flex;
-  align-items: center;
-  padding: 0 2rem;
-  height: 70px;
+  flex-direction: column;
+  margin-left: 280px;
+  transition: margin-left 0.3s ease;
 }
 
-.nav-container > .nav-tabs {
-  margin-left: auto;
-  margin-right: 1rem;
-}
-
-.nav-container > .language-switcher {
-  margin-right: 1rem;
-}
-
-.logo {
+.layout-with-filters {
   display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-}
-
-.logo h1 {
-  font-size: 1.375rem;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: -0.025em;
-}
-
-.subtitle {
-  font-size: 0.813rem;
-  color: #64748b;
-  font-weight: 400;
-  padding-left: 0.75rem;
-  border-left: 1px solid #e2e8f0;
-}
-
-.nav-tabs {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.nav-tabs a {
-  padding: 0.625rem 1.25rem;
-  color: #64748b;
-  text-decoration: none;
-  font-weight: 500;
-  font-size: 0.938rem;
-  border-radius: 6px;
-  transition: all 0.2s ease;
-  position: relative;
-}
-
-.nav-tabs a:hover {
-  color: #0f172a;
-  background: #f1f5f9;
-}
-
-.nav-tabs a.active {
-  color: #2563eb;
-  background: #eff6ff;
-}
-
-.nav-tabs a.active::after {
-  content: '';
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: #2563eb;
+  flex: 1;
+  gap: 1.5rem;
+  padding: 1.5rem 2rem;
 }
 
 .main-content {
   flex: 1;
-  max-width: 1600px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 1.5rem 2rem;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.filters-sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  overflow-y: auto;
+  max-height: calc(100vh - 150px);
 }
 
 .page-header {
@@ -304,6 +227,7 @@ body {
   border-radius: 10px;
   border: 1px solid #e2e8f0;
   transition: all 0.2s ease;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
 }
 
 .stat-card:hover {
@@ -327,21 +251,10 @@ body {
   letter-spacing: -0.025em;
 }
 
-.stat-card.warning .stat-value {
-  color: #ea580c;
-}
-
-.stat-card.success .stat-value {
-  color: #059669;
-}
-
-.stat-card.danger .stat-value {
-  color: #dc2626;
-}
-
-.stat-card.info .stat-value {
-  color: #2563eb;
-}
+.stat-card.warning .stat-value { color: #ea580c; }
+.stat-card.success .stat-value { color: #059669; }
+.stat-card.danger .stat-value { color: #dc2626; }
+.stat-card.info .stat-value { color: #2563eb; }
 
 .card {
   background: white;
@@ -349,6 +262,12 @@ body {
   padding: 1.25rem;
   border: 1px solid #e2e8f0;
   margin-bottom: 1.25rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .card-header {
@@ -367,120 +286,171 @@ body {
   letter-spacing: -0.025em;
 }
 
-.table-container {
-  overflow-x: auto;
+.table-container { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead { background: #f8fafc; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
+th { text-align: left; padding: 0.5rem 0.75rem; font-weight: 600; color: #475569; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+td { padding: 0.5rem 0.75rem; border-top: 1px solid #f1f5f9; color: #334155; font-size: 0.875rem; }
+tbody tr { transition: background-color 0.15s ease; }
+tbody tr:hover { background: #f8fafc; }
+
+.badge { display: inline-block; padding: 0.313rem 0.75rem; border-radius: 6px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; }
+.badge.success { background: #d1fae5; color: #065f46; }
+.badge.warning { background: #fed7aa; color: #92400e; }
+.badge.danger { background: #fecaca; color: #991b1b; }
+.badge.info { background: #dbeafe; color: #1e40af; }
+.badge.increasing { background: #d1fae5; color: #065f46; }
+.badge.decreasing { background: #fecaca; color: #991b1b; }
+.badge.stable { background: #e0e7ff; color: #3730a3; }
+.badge.high { background: #fecaca; color: #991b1b; }
+.badge.medium { background: #fed7aa; color: #92400e; }
+.badge.low { background: #dbeafe; color: #1e40af; }
+
+.loading { text-align: center; padding: 3rem; color: #64748b; font-size: 0.938rem; }
+.error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 1rem; border-radius: 8px; margin: 1rem 0; font-size: 0.938rem; }
+
+/* Responsive Design */
+
+@media (max-width: 1024px) {
+  .main-wrapper {
+    margin-left: 280px;
+  }
+
+  .layout-with-filters {
+    gap: 1.25rem;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .filters-sidebar {
+    width: 240px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
 }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
+@media (max-width: 768px) {
+  .main-wrapper {
+    margin-left: 80px;
+  }
+
+  .layout-with-filters {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .main-content {
+    overflow-y: auto;
+  }
+
+  .filters-sidebar {
+    width: 100%;
+    max-height: none;
+    border-radius: 8px;
+    padding: 1rem 0;
+  }
+
+  .page-header h2 {
+    font-size: 1.5rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+  }
+
+  .stat-card {
+    padding: 1rem;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+  }
+
+  .stat-value {
+    font-size: 1.75rem;
+  }
+
+  .card {
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .table-container {
+    font-size: 0.75rem;
+  }
+
+  th {
+    padding: 0.4rem;
+    font-size: 0.65rem;
+  }
+
+  td {
+    padding: 0.4rem;
+    font-size: 0.75rem;
+  }
 }
 
-thead {
-  background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
-  border-bottom: 1px solid #e2e8f0;
-}
+@media (max-width: 480px) {
+  .main-wrapper {
+    margin-left: 70px;
+  }
 
-th {
-  text-align: left;
-  padding: 0.5rem 0.75rem;
-  font-weight: 600;
-  color: #475569;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
+  .layout-with-filters {
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
 
-td {
-  padding: 0.5rem 0.75rem;
-  border-top: 1px solid #f1f5f9;
-  color: #334155;
-  font-size: 0.875rem;
-}
+  .page-header h2 {
+    font-size: 1.25rem;
+    margin-bottom: 0.25rem;
+  }
 
-tbody tr {
-  transition: background-color 0.15s ease;
-}
+  .page-header p {
+    font-size: 0.75rem;
+  }
 
-tbody tr:hover {
-  background: #f8fafc;
-}
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
 
-.badge {
-  display: inline-block;
-  padding: 0.313rem 0.75rem;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
-}
+  .stat-card {
+    padding: 0.75rem;
+  }
 
-.badge.success {
-  background: #d1fae5;
-  color: #065f46;
-}
+  .stat-label {
+    font-size: 0.65rem;
+    margin-bottom: 0.4rem;
+  }
 
-.badge.warning {
-  background: #fed7aa;
-  color: #92400e;
-}
+  .stat-value {
+    font-size: 1.5rem;
+  }
 
-.badge.danger {
-  background: #fecaca;
-  color: #991b1b;
-}
+  .card {
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
 
-.badge.info {
-  background: #dbeafe;
-  color: #1e40af;
-}
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
 
-.badge.increasing {
-  background: #d1fae5;
-  color: #065f46;
-}
+  .card-title {
+    font-size: 1rem;
+  }
 
-.badge.decreasing {
-  background: #fecaca;
-  color: #991b1b;
-}
-
-.badge.stable {
-  background: #e0e7ff;
-  color: #3730a3;
-}
-
-.badge.high {
-  background: #fecaca;
-  color: #991b1b;
-}
-
-.badge.medium {
-  background: #fed7aa;
-  color: #92400e;
-}
-
-.badge.low {
-  background: #dbeafe;
-  color: #1e40af;
-}
-
-.loading {
-  text-align: center;
-  padding: 3rem;
-  color: #64748b;
-  font-size: 0.938rem;
-}
-
-.error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
-  padding: 1rem;
-  border-radius: 8px;
-  margin: 1rem 0;
-  font-size: 0.938rem;
+  .badge {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.65rem;
+  }
 }
 </style>
+
