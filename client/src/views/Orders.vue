@@ -75,6 +75,59 @@
         </div>
       </div>
     </div>
+
+    <!-- Restocking orders are independent of the global filters -->
+    <div class="card submitted-orders">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">{{ t('orders.submittedOrders.title') }} ({{ restockOrders.length }})</h3>
+          <p class="section-description">{{ t('orders.submittedOrders.description') }}</p>
+        </div>
+      </div>
+      <div v-if="restockError" class="error">{{ restockError }}</div>
+      <div v-else-if="restockLoading" class="loading">{{ t('common.loading') }}</div>
+      <div v-else-if="restockOrders.length === 0" class="empty-state">{{ t('orders.submittedOrders.empty') }}</div>
+      <div v-else class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ t('orders.submittedOrders.orderNumber') }}</th>
+              <th>{{ t('orders.submittedOrders.submitted') }}</th>
+              <th>{{ t('orders.submittedOrders.items') }}</th>
+              <th>{{ t('orders.submittedOrders.totalValue') }}</th>
+              <th>{{ t('orders.submittedOrders.leadTime') }}</th>
+              <th>{{ t('orders.submittedOrders.expectedDelivery') }}</th>
+              <th>{{ t('orders.submittedOrders.status') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="order in restockOrders" :key="order.id">
+              <td><strong>{{ order.order_number }}</strong></td>
+              <td>{{ formatDate(order.submitted_date) }}</td>
+              <td>
+                <details class="items-details">
+                  <summary class="items-summary">
+                    {{ t('orders.itemsCount', { count: order.items.length }) }}
+                  </summary>
+                  <div class="items-dropdown">
+                    <div v-for="item in order.items" :key="item.sku" class="item-entry">
+                      <span class="item-name">{{ translateProductName(item.name) }}</span>
+                      <span class="item-meta">{{ t('orders.quantity') }}: {{ item.quantity }} @ {{ formatCurrencyWithDecimals(item.unit_cost, currentCurrency, 2) }}</span>
+                    </div>
+                  </div>
+                </details>
+              </td>
+              <td><strong>{{ formatCurrencyWithDecimals(order.total_value, currentCurrency, 2) }}</strong></td>
+              <td>{{ t('orders.submittedOrders.leadTimeDays', { days: order.lead_time_days }) }}</td>
+              <td>{{ formatDate(order.expected_delivery) }}</td>
+              <td>
+                <span class="badge info">{{ t('restocking.status.submitted') }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -83,6 +136,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrencyWithDecimals } from '../utils/currency'
 
 export default {
   name: 'Orders',
@@ -95,6 +149,11 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+
+    // Restocking orders (not affected by the global filters)
+    const restockOrders = ref([])
+    const restockLoading = ref(true)
+    const restockError = ref(null)
 
     // Use shared filters
     const {
@@ -153,7 +212,22 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    const loadRestockOrders = async () => {
+      try {
+        restockLoading.value = true
+        restockError.value = null
+        restockOrders.value = await api.getRestockOrders()
+      } catch (err) {
+        restockError.value = t('orders.submittedOrders.loadError') + ': ' + err.message
+      } finally {
+        restockLoading.value = false
+      }
+    }
+
+    onMounted(() => {
+      loadOrders()
+      loadRestockOrders()
+    })
 
     return {
       t,
@@ -164,6 +238,11 @@ export default {
       getOrderStatusClass,
       formatDate,
       currencySymbol,
+      currentCurrency,
+      formatCurrencyWithDecimals,
+      restockOrders,
+      restockLoading,
+      restockError,
       translateProductName,
       translateCustomerName
     }
@@ -201,6 +280,23 @@ export default {
 
 .col-value {
   width: 120px;
+}
+
+.submitted-orders {
+  margin-top: 1.25rem;
+}
+
+.section-description {
+  color: #64748b;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: #64748b;
+  font-size: 0.938rem;
 }
 
 /* Items details styling */
