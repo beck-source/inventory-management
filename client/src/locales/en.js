@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -112,6 +113,12 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submitted: {
+      title: 'Submitted Orders',
+      empty: 'No restocking orders have been submitted yet.',
+      leadTime: 'Lead Time',
+      leadTimeDays: '{days} days'
+    },
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -206,7 +213,37 @@ export default {
     backordered: 'Backordered',
     inStock: 'In Stock',
     lowStock: 'Low Stock',
-    adequate: 'Adequate'
+    adequate: 'Adequate',
+    submitted: 'Submitted'
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Choose a budget and review the recommended restock quantities',
+    budget: 'Budget',
+    budgetLabel: 'Restocking budget',
+    fullRestock: 'Full restock cost',
+    recommendations: 'Recommendations',
+    totalCost: 'Total Cost',
+    remainingBudget: 'Remaining Budget',
+    empty: 'Nothing is affordable with this budget. Increase the budget to see recommendations.',
+    nothingToRestock: 'No items need restocking.',
+    loadError: 'Failed to load recommendations',
+    placeOrder: 'Place Order',
+    placingOrder: 'Placing order...',
+    orderError: 'Failed to place order',
+    orderSuccess: 'Order {orderNumber} submitted. Expected delivery: {date}.',
+    table: {
+      sku: 'SKU',
+      name: 'Name',
+      trend: 'Trend',
+      shortfall: 'Shortfall',
+      recommendedQty: 'Recommended Qty',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time (days)'
+    }
   },
 
   // Trends
