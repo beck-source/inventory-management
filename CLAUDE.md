@@ -6,6 +6,10 @@ Factory Inventory Management System Demo with GitHub integration - Full-stack ap
 
 ## Critical Tool Usage Rules
 
+### Fork-only workflow
+- **NEVER push to, or open pull requests against, the upstream repo (`origin`, `beck-source/inventory-management`).** Work only in the fork (`fork` remote, `kaa-serpent/inventory-management`).
+- Push branches to `fork`, and open any pull request inside the fork (base and head both in the fork).
+
 ### Subagents
 Use the Task tool with these specialized subagents for appropriate tasks:
 
