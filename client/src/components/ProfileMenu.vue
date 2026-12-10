@@ -124,32 +124,30 @@ const handleLogout = () => {
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  padding: 0.5rem 0.875rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  height: 36px;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   cursor: pointer;
-  transition: all 0.2s ease;
   font-family: inherit;
 }
 
 .profile-button:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+  background: var(--ground);
 }
 
 .avatar {
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+  background: var(--sidebar);
   color: white;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 600;
   font-size: 0.75rem;
-  letter-spacing: 0.025em;
 }
 
 .profile-name {
@@ -159,8 +157,7 @@ const handleLogout = () => {
 }
 
 .chevron {
-  color: #64748b;
-  transition: transform 0.2s ease;
+  color: var(--ink-muted);
 }
 
 .chevron-open {
@@ -172,10 +169,10 @@ const handleLogout = () => {
   top: calc(100% + 0.5rem);
   right: 0;
   min-width: 280px;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-float);
   z-index: 1000;
   overflow: hidden;
 }
@@ -185,21 +182,20 @@ const handleLogout = () => {
   display: flex;
   gap: 0.875rem;
   align-items: center;
-  background: #f8fafc;
+  background: var(--ground);
 }
 
 .avatar-large {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+  background: var(--sidebar);
   color: white;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1rem;
-  letter-spacing: 0.025em;
   flex-shrink: 0;
 }
 
@@ -225,7 +221,7 @@ const handleLogout = () => {
 
 .dropdown-divider {
   height: 1px;
-  background: #e2e8f0;
+  background: var(--line);
   margin: 0.5rem 0;
 }
 
@@ -239,7 +235,6 @@ const handleLogout = () => {
   border: none;
   text-align: left;
   cursor: pointer;
-  transition: background 0.15s ease;
   font-family: inherit;
   font-size: 0.875rem;
   font-weight: 500;
@@ -247,7 +242,7 @@ const handleLogout = () => {
 }
 
 .dropdown-item:hover {
-  background: #f8fafc;
+  background: var(--ground);
 }
 
 .dropdown-item svg {
@@ -269,12 +264,12 @@ const handleLogout = () => {
 
 .task-badge {
   margin-left: auto;
-  background: #2563eb;
+  background: var(--ink);
   color: white;
   font-size: 0.75rem;
   font-weight: 600;
   padding: 0.125rem 0.5rem;
-  border-radius: 12px;
+  border-radius: var(--radius-badge);
   min-width: 20px;
   text-align: center;
 }

@@ -97,20 +97,19 @@ const selectLanguage = (locale) => {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.875rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  height: 36px;
+  padding: 0 var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   cursor: pointer;
-  transition: all 0.2s ease;
   font-family: inherit;
   font-size: 0.875rem;
   color: #334155;
 }
 
 .language-button:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+  background: var(--ground);
 }
 
 .globe-icon {
@@ -123,8 +122,7 @@ const selectLanguage = (locale) => {
 }
 
 .chevron {
-  color: #64748b;
-  transition: transform 0.2s ease;
+  color: var(--ink-muted);
   flex-shrink: 0;
 }
 
@@ -137,10 +135,10 @@ const selectLanguage = (locale) => {
   top: calc(100% + 0.5rem);
   right: 0;
   min-width: 160px;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-float);
   z-index: 1000;
   overflow: hidden;
 }
@@ -156,7 +154,6 @@ const selectLanguage = (locale) => {
   border: none;
   text-align: left;
   cursor: pointer;
-  transition: background 0.15s ease;
   font-family: inherit;
   font-size: 0.875rem;
   font-weight: 500;
@@ -164,12 +161,12 @@ const selectLanguage = (locale) => {
 }
 
 .dropdown-item:hover {
-  background: #f8fafc;
+  background: var(--ground);
 }
 
 .dropdown-item.active {
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--ground);
+  color: var(--ink);
 }
 
 .language-name {
@@ -177,7 +174,7 @@ const selectLanguage = (locale) => {
 }
 
 .check-icon {
-  color: #2563eb;
+  color: var(--ink);
   flex-shrink: 0;
 }
 </style>
