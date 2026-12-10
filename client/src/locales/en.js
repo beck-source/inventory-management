@@ -385,6 +385,51 @@ export default {
     noTasks: 'No tasks yet. Add your first task above!'
   },
 
+  // Purchase Orders
+  purchaseOrders: {
+    createPO: 'Create PO',
+    viewPO: 'View PO',
+    createTitle: 'Create Purchase Order',
+    viewTitle: 'Purchase Order',
+    orderId: 'Order ID',
+    sku: 'SKU',
+    product: 'Product',
+    shortage: 'Shortage',
+    units: 'units',
+    supplierName: 'Supplier',
+    quantity: 'Quantity',
+    unitCostUsd: 'Unit Cost (USD)',
+    unitCost: 'Unit Cost',
+    expectedDelivery: 'Expected Delivery',
+    total: 'Total',
+    convertedHint: 'Unit cost is entered in USD; total shown converted to yen.',
+    notes: 'Notes',
+    poNumber: 'PO Number',
+    status: 'Status',
+    createdDate: 'Created',
+    cancel: 'Cancel',
+    close: 'Close',
+    submit: 'Create Purchase Order',
+    submitting: 'Creating...',
+    statuses: {
+      pending: 'Pending',
+      ordered: 'Ordered',
+      received: 'Received',
+      cancelled: 'Cancelled'
+    },
+    errors: {
+      supplierRequired: 'Supplier name is required.',
+      supplierTooLong: 'Supplier name must be 200 characters or fewer.',
+      quantityInvalid: 'Quantity must be a whole number greater than 0.',
+      unitCostInvalid: 'Unit cost must be 0 or more.',
+      dateRequired: 'Expected delivery date is required.',
+      datePast: 'Expected delivery date cannot be in the past.',
+      notesTooLong: 'Notes must be 1000 characters or fewer.',
+      createFailed: 'Failed to create the purchase order.',
+      loadFailed: 'Failed to load the purchase order.'
+    }
+  },
+
   // Language
   language: {
     english: 'English',

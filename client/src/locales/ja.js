@@ -385,6 +385,51 @@ export default {
     noTasks: 'タスクがありません。上記からタスクを追加してください！'
   },
 
+  // Purchase Orders
+  purchaseOrders: {
+    createPO: '発注書を作成',
+    viewPO: '発注書を表示',
+    createTitle: '発注書の作成',
+    viewTitle: '発注書',
+    orderId: '注文ID',
+    sku: 'SKU',
+    product: '商品',
+    shortage: '不足数',
+    units: '個',
+    supplierName: '仕入先',
+    quantity: '数量',
+    unitCostUsd: '単価 (USD)',
+    unitCost: '単価',
+    expectedDelivery: '納品予定日',
+    total: '合計',
+    convertedHint: '単価はUSDで入力します。合計は円に換算して表示しています。',
+    notes: '備考',
+    poNumber: '発注書番号',
+    status: 'ステータス',
+    createdDate: '作成日',
+    cancel: 'キャンセル',
+    close: '閉じる',
+    submit: '発注書を作成',
+    submitting: '作成中...',
+    statuses: {
+      pending: '保留中',
+      ordered: '発注済み',
+      received: '受領済み',
+      cancelled: 'キャンセル済み'
+    },
+    errors: {
+      supplierRequired: '仕入先名を入力してください。',
+      supplierTooLong: '仕入先名は200文字以内で入力してください。',
+      quantityInvalid: '数量は1以上の整数で入力してください。',
+      unitCostInvalid: '単価は0以上で入力してください。',
+      dateRequired: '納品予定日を入力してください。',
+      datePast: '納品予定日に過去の日付は指定できません。',
+      notesTooLong: '備考は1000文字以内で入力してください。',
+      createFailed: '発注書の作成に失敗しました。',
+      loadFailed: '発注書の読み込みに失敗しました。'
+    }
+  },
+
   // Language
   language: {
     english: 'English',
