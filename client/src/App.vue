@@ -181,7 +181,8 @@ export default {
           { to: '/', labelKey: 'nav.overview', icon: 'M4 4h7v8H4z M13 4h7v5h-7z M13 11h7v9h-7z M4 14h7v6H4z' },
           { to: '/inventory', labelKey: 'nav.inventory', icon: 'M21 8l-9-5-9 5 9 5 9-5z M3 8v8l9 5 9-5V8 M12 13v8' },
           { to: '/orders', labelKey: 'nav.orders', icon: 'M9 4h6v3H9z M7 5.5H6a1 1 0 00-1 1V20a1 1 0 001 1h12a1 1 0 001-1V6.5a1 1 0 00-1-1h-1 M9 12h6 M9 16h4' },
-          { to: '/restocking', labelKey: 'nav.restocking', icon: 'M20 11a8 8 0 00-14.9-3 M4 4v4h4 M4 13a8 8 0 0014.9 3 M20 20v-4h-4' }
+          { to: '/restocking', labelKey: 'nav.restocking', icon: 'M20 11a8 8 0 00-14.9-3 M4 4v4h4 M4 13a8 8 0 0014.9 3 M20 20v-4h-4' },
+          { to: '/backlog', labelKey: 'nav.backlog', icon: 'M5 4h14v4H5z M5 10h14v4H5z M5 16h9v4H5z' }
         ]
       },
       {

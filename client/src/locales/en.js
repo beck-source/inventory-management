@@ -7,6 +7,7 @@ export default {
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
     restocking: 'Restocking',
+    backlog: 'Backlog',
     groupOperations: 'Operations',
     groupPlanning: 'Planning',
     collapse: 'Collapse sidebar',

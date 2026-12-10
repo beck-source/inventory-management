@@ -7,6 +7,7 @@ export default {
     finance: '財務',
     demandForecast: '需要予測',
     restocking: '補充発注',
+    backlog: 'バックログ',
     groupOperations: 'オペレーション',
     groupPlanning: '計画',
     collapse: 'サイドバーを折りたたむ',
