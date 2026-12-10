@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -103,6 +104,17 @@ export default {
 
   // Orders
   orders: {
+    submitted: {
+      title: 'Submitted Orders',
+      subtitle: 'Restocking orders placed from the Restocking tab',
+      empty: 'No restocking orders have been submitted yet.',
+      orderNumber: 'Order #',
+      items: 'Items',
+      totalCost: 'Total Cost',
+      submittedDate: 'Submitted',
+      leadTime: 'Lead Time',
+      expectedDelivery: 'Expected Delivery'
+    },
     title: 'Orders',
     description: 'View and manage customer orders',
     allOrders: 'All Orders',
@@ -204,9 +216,47 @@ export default {
     shipped: 'Shipped',
     processing: 'Processing',
     backordered: 'Backordered',
+    submitted: 'Submitted',
     inStock: 'In Stock',
     lowStock: 'Low Stock',
     adequate: 'Adequate'
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    subtitle: 'Set a budget and restock the items with the fastest-growing forecast demand',
+    budget: 'Available Budget',
+    spend: 'Planned Spend',
+    remaining: 'Remaining Budget',
+    leadTime: 'Delivery Lead Time',
+    days: '{count} days',
+    recommended: 'Recommended Items',
+    skipped: 'Not Included',
+    placeOrder: 'Place Order',
+    placing: 'Placing order...',
+    orderPlaced: 'Order {number} submitted. Delivery expected in {count} days.',
+    viewOrders: 'View in Orders',
+    none: 'No items fit within this budget. Increase the budget to see recommendations.',
+    partial: 'Partial',
+    growth: 'Forecast growth',
+    loadError: 'Failed to load recommendations',
+    orderError: 'Failed to place order',
+    reason: {
+      no_shortfall: 'Stock already covers forecast demand',
+      over_budget: 'Does not fit in remaining budget'
+    },
+    table: {
+      sku: 'SKU',
+      product: 'Product',
+      trend: 'Trend',
+      shortfall: 'Shortfall',
+      quantity: 'Order Qty',
+      unitCost: 'Unit Cost',
+      lineCost: 'Line Cost',
+      leadTime: 'Lead Time',
+      reason: 'Reason'
+    }
   },
 
   // Trends

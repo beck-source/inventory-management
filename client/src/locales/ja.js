@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -103,6 +104,17 @@ export default {
 
   // Orders
   orders: {
+    submitted: {
+      title: '送信済み注文',
+      subtitle: '補充タブから送信された補充注文',
+      empty: '送信済みの補充注文はまだありません。',
+      orderNumber: '注文番号',
+      items: '品目',
+      totalCost: '合計金額',
+      submittedDate: '送信日',
+      leadTime: 'リードタイム',
+      expectedDelivery: '納品予定日'
+    },
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
@@ -204,9 +216,47 @@ export default {
     shipped: '出荷済み',
     processing: '処理中',
     backordered: 'バックオーダー',
+    submitted: '送信済み',
     inStock: '在庫あり',
     lowStock: '在庫僅少',
     adequate: '適量'
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充',
+    subtitle: '予算を設定し、需要予測の伸びが大きい品目を補充します',
+    budget: '利用可能な予算',
+    spend: '予定支出',
+    remaining: '残りの予算',
+    leadTime: '納品リードタイム',
+    days: '{count}日',
+    recommended: '推奨品目',
+    skipped: '対象外',
+    placeOrder: '注文する',
+    placing: '注文中...',
+    orderPlaced: '注文 {number} を送信しました。{count}日後に納品予定です。',
+    viewOrders: '注文を表示',
+    none: 'この予算に収まる品目はありません。予算を増やしてください。',
+    partial: '一部',
+    growth: '予測成長率',
+    loadError: '推奨の読み込みに失敗しました',
+    orderError: '注文に失敗しました',
+    reason: {
+      no_shortfall: '在庫で予測需要を満たしています',
+      over_budget: '残りの予算に収まりません'
+    },
+    table: {
+      sku: 'SKU',
+      product: '商品',
+      trend: '傾向',
+      shortfall: '不足数',
+      quantity: '注文数量',
+      unitCost: '単価',
+      lineCost: '小計',
+      leadTime: 'リードタイム',
+      reason: '理由'
+    }
   },
 
   // Trends
