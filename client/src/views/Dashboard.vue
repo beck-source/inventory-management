@@ -803,7 +803,9 @@ export default {
 
 .charts-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  /* minmax(0, 1fr) lets columns shrink below their content's intrinsic width,
+     otherwise wide charts force the grid (and the page) to overflow */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-6);
   margin-bottom: var(--space-6);
 }
@@ -1257,5 +1259,19 @@ export default {
 
 .po-button.view:hover {
   background: var(--color-text-secondary);
+}
+
+/* Same breakpoint as the sidebar drawer: stack the charts in one column */
+@media (max-width: 1024px) {
+  .charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phones: put the order-health metrics under the donut instead of beside it */
+@media (max-width: 640px) {
+  .order-health-container {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>

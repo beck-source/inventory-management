@@ -324,6 +324,8 @@ export default {
 .chart-container {
   padding: var(--space-8) var(--space-4);
   min-height: 300px;
+  /* Bar charts keep their readable width and scroll inside the card on small screens */
+  overflow-x: auto;
 }
 
 .bar-chart {

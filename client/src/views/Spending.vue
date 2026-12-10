@@ -519,7 +519,8 @@ export default {
 
 .chart-legend {
   display: flex;
-  gap: var(--space-6);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
   font-size: var(--text-sm);
 }
 
@@ -613,6 +614,8 @@ export default {
 
 .chart-container {
   padding: var(--space-6) 0;
+  /* Bar charts keep their readable width and scroll inside the card on small screens */
+  overflow-x: auto;
 }
 
 .bar-chart {
@@ -696,7 +699,9 @@ export default {
 
 .two-column-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+  /* min() caps the 450px minimum at the container width so a single column
+     fits on narrow screens instead of overflowing */
+  grid-template-columns: repeat(auto-fit, minmax(min(450px, 100%), 1fr));
   gap: var(--space-6);
 }
 

@@ -476,6 +476,29 @@ body {
   }
 }
 
+/* Very small phones (320-480px): the user's name no longer fits next to the
+   language switcher, so hide it visually (the avatar stays) but keep it in the
+   accessibility tree so the profile button still has a readable name. */
+@media (max-width: 480px) {
+  .topbar-actions {
+    gap: var(--space-2);
+  }
+  .topbar .profile-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  /* The profile dropdown is right-aligned to its button with a 280px minimum;
+     cap it to the viewport minus the page gutters so it can't spill off-screen. */
+  .topbar .profile-menu .dropdown-menu {
+    min-width: 0;
+    width: calc(100vw - 2 * var(--space-4));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
   .nav-item,

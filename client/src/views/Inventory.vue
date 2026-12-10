@@ -228,13 +228,17 @@ export default {
 /* .page-header, .card-header, .card-title, .loading and .error come from the global styles in App.vue */
 .card-header {
   gap: var(--space-6);
+  /* Lets the search box drop under the title on narrow screens */
+  flex-wrap: wrap;
 }
 
 .search-box {
   position: relative;
   display: flex;
   align-items: center;
-  min-width: 300px;
+  /* 300px preferred, but never wider than the card */
+  flex: 0 1 300px;
+  min-width: min(300px, 100%);
 }
 
 .search-icon {

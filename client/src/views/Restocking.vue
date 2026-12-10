@@ -187,8 +187,10 @@ export default {
 <style scoped>
 .budget-control {
   display: flex;
+  /* On narrow screens the amount wraps onto its own line instead of overflowing */
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--space-3) var(--space-6);
 }
 
 .budget-label {
@@ -198,7 +200,8 @@ export default {
 }
 
 .budget-slider {
-  flex: 1;
+  flex: 1 1 200px;
+  min-width: 0;
   accent-color: var(--color-accent);
 }
 

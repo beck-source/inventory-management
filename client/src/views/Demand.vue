@@ -226,7 +226,9 @@ export default {
 <style scoped>
 .demand-trend-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  /* min() caps the 320px minimum at the container width so a single card fits
+     on the smallest phones instead of overflowing */
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: var(--space-6);
   margin-bottom: var(--space-8);
 }

@@ -205,10 +205,23 @@ export default {
 }
 
 @media (max-width: 640px) {
+  /* Even in two columns the filters are ~150px tall on phones: letting them stick
+     under the top bar would hide a large share of the screen while scrolling. */
+  .filters-bar {
+    position: static;
+  }
+  /* Two columns of filters instead of one long stack */
+  .filters-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .filter-group {
     flex-direction: column;
     align-items: stretch;
     gap: var(--space-1);
+  }
+  .filter-select {
+    width: 100%;
   }
 }
 
