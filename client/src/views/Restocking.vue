@@ -245,15 +245,15 @@ export default {
 
 <style scoped>
 .budget-card {
-  padding: 1.5rem;
-  margin-bottom: 1.5rem;
+  padding: var(--space-5);
+  margin-bottom: var(--space-5);
 }
 
 .budget-label {
   display: block;
-  font-size: 0.875rem;
+  font-size: var(--text-xs);
   font-weight: 600;
-  color: #64748b;
+  color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -261,8 +261,10 @@ export default {
 .budget-readout {
   font-size: 2.5rem;
   font-weight: 700;
-  color: #0f172a;
-  margin: 0.5rem 0 1rem;
+  color: var(--color-text);
+  margin: var(--space-2) 0 var(--space-4);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-tight);
 }
 
 .budget-slider {
@@ -270,8 +272,8 @@ export default {
   appearance: none;
   width: 100%;
   height: 8px;
-  border-radius: 4px;
-  background: #e2e8f0;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
   outline: none;
   cursor: pointer;
 }
@@ -279,77 +281,86 @@ export default {
 .budget-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #3b82f6;
-  border: 3px solid white;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  border: 3px solid var(--color-surface);
+  box-shadow: var(--shadow-md);
   cursor: pointer;
 }
 
 .budget-slider::-moz-range-track {
   height: 8px;
-  border-radius: 4px;
-  background: #e2e8f0;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
 }
 
 .budget-slider::-moz-range-thumb {
   width: 18px;
   height: 18px;
-  border-radius: 50%;
-  background: #3b82f6;
-  border: 3px solid white;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  border: 3px solid var(--color-surface);
+  box-shadow: var(--shadow-md);
   cursor: pointer;
 }
 
+/* Focus ring in primary tint (rgba literal: custom props cannot be alpha-adjusted here) */
 .budget-slider:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.35);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.35);
 }
 
 .budget-slider:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.35);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.35);
 }
 
 .budget-scale {
   display: flex;
   justify-content: space-between;
-  margin-top: 0.5rem;
-  font-size: 0.813rem;
-  color: #64748b;
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .header-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: var(--space-4);
 }
 
 .refreshing {
   opacity: 0.7;
-  transition: opacity 0.2s;
+  transition: opacity 0.2s ease;
 }
 
 .place-order-btn {
-  background: #3b82f6;
-  color: white;
+  height: 36px;
+  background: var(--color-primary);
+  color: #fff;
   border: none;
-  border-radius: 8px;
-  padding: 0.5rem 1.25rem;
-  font-size: 0.875rem;
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-4);
+  font-size: var(--text-base);
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background-color 0.15s ease;
 }
 
 .place-order-btn:hover:not(:disabled) {
-  background: #2563eb;
+  background: var(--color-primary-hover);
+}
+
+.place-order-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .place-order-btn:disabled {
-  background: #94a3b8;
+  background: var(--color-text-subtle);
   cursor: not-allowed;
 }
 
@@ -357,30 +368,31 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
-  background: #d1fae5;
-  border: 1px solid #10b981;
-  color: #065f46;
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  background: var(--color-success-tint);
+  border: 1px solid var(--color-success);
+  color: var(--color-text);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-5);
   font-weight: 500;
 }
 
 .confirmation-link {
-  color: #047857;
+  color: var(--color-success);
   font-weight: 600;
   text-decoration: underline;
   white-space: nowrap;
 }
 
 .empty {
-  padding: 2rem;
+  padding: var(--space-6);
   text-align: center;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .partial-badge {
-  margin-left: 0.5rem;
+  margin-left: var(--space-2);
 }
 </style>
