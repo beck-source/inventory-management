@@ -1,10 +1,25 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from datetime import datetime, timedelta
 from typing import List, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request: Request, exc: RequestValidationError):
+    # FastAPI's default 422 body echoes the rejected input. For values like inf/nan
+    # that echo is not JSON-serializable and would turn a 422 into a 500, so we
+    # return only the location and message of each error.
+    errors = [
+        {"loc": list(e.get("loc", [])), "msg": e.get("msg", ""), "type": e.get("type", "")}
+        for e in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": errors})
 
 # Quarter mapping for date filtering
 QUARTER_MAP = {
@@ -89,6 +104,8 @@ class DemandForecast(BaseModel):
     forecasted_demand: int
     trend: str
     period: str
+    unit_cost: float
+    lead_time_days: int
 
 class BacklogItem(BaseModel):
     id: str
@@ -119,6 +136,41 @@ class CreatePurchaseOrderRequest(BaseModel):
     unit_cost: float
     expected_delivery_date: str
     notes: Optional[str] = None
+
+class RestockingOrderItemRequest(BaseModel):
+    sku: str
+    # Upper bound keeps quantity * unit_cost finite and prevents OverflowError on huge ints
+    quantity: int = Field(gt=0, le=1_000_000)
+
+# Prices are intentionally not accepted from the client: the server prices every
+# line from demand_forecasts so a tampered request cannot change the order total.
+class CreateRestockingOrderRequest(BaseModel):
+    # JSON allows 1e309, which parses to inf; reject inf/nan so a stored order can never break serialization
+    budget: float = Field(gt=0, le=1e9, allow_inf_nan=False)
+    items: List[RestockingOrderItemRequest] = Field(max_length=100)
+
+class RestockingOrderItem(BaseModel):
+    sku: str
+    name: str
+    quantity: int
+    unit_cost: float
+    line_total: float
+    lead_time_days: int
+
+class RestockingOrder(BaseModel):
+    id: str
+    order_number: str
+    status: str
+    budget: float
+    items: List[RestockingOrderItem]
+    total_cost: float
+    lead_time_days: int
+    submitted_at: str
+    expected_delivery: str
+
+# Submitted restocking orders. In-memory only (lost on restart) and deliberately
+# kept apart from `orders`, so /api/orders and /api/dashboard/summary are unaffected.
+restocking_orders: List[dict] = []
 
 # API endpoints
 @app.get("/")
@@ -178,6 +230,68 @@ def get_backlog():
         item_dict["has_purchase_order"] = has_po
         result.append(item_dict)
     return result
+
+@app.post("/api/restocking-orders", response_model=RestockingOrder, status_code=201)
+def create_restocking_order(request: CreateRestockingOrderRequest):
+    """Submit a restocking order. Prices, names and lead times come from demand_forecasts."""
+    if not request.items:
+        raise HTTPException(status_code=400, detail="Order must contain at least one item")
+
+    # Read-only lookup; demand_forecasts is never mutated
+    forecasts_by_sku = {f["item_sku"]: f for f in demand_forecasts}
+
+    lines = []
+    seen_skus = set()
+    for requested in request.items:
+        if requested.sku in seen_skus:
+            raise HTTPException(status_code=400, detail=f"Duplicate SKU {requested.sku}")
+        seen_skus.add(requested.sku)
+
+        forecast = forecasts_by_sku.get(requested.sku)
+        if not forecast:
+            raise HTTPException(status_code=400, detail=f"Unknown SKU {requested.sku}")
+
+        lines.append({
+            "sku": requested.sku,
+            "name": forecast["item_name"],
+            "quantity": requested.quantity,
+            "unit_cost": forecast["unit_cost"],
+            "line_total": round(requested.quantity * forecast["unit_cost"], 2),
+            "lead_time_days": forecast["lead_time_days"],
+        })
+
+    total_cost = round(sum(line["line_total"] for line in lines), 2)
+    # The epsilon absorbs float rounding: the client may send a budget converted
+    # from JPY, which can land a fraction of a cent below an order that exactly fits.
+    if total_cost > request.budget + 1e-9:
+        raise HTTPException(status_code=400, detail="Order total exceeds budget")
+
+    # The order is only complete when its slowest item arrives
+    lead_time_days = max(line["lead_time_days"] for line in lines)
+
+    # ISO 8601 without timezone, matching the format used in orders.json
+    now = datetime.now().replace(microsecond=0)
+    sequence = len(restocking_orders) + 1  # safe because orders are never deleted
+
+    order = {
+        "id": str(sequence),
+        # RST prefix keeps these distinct from the ORD-YYYY-NNNN numbers in orders.json
+        "order_number": f"RST-{now.year}-{sequence:04d}",
+        "status": "Submitted",
+        "budget": request.budget,
+        "items": lines,
+        "total_cost": total_cost,
+        "lead_time_days": lead_time_days,
+        "submitted_at": now.isoformat(),
+        "expected_delivery": (now + timedelta(days=lead_time_days)).isoformat(),
+    }
+    restocking_orders.append(order)
+    return order
+
+@app.get("/api/restocking-orders", response_model=List[RestockingOrder])
+def get_restocking_orders():
+    """Get submitted restocking orders, newest first (in-memory; cleared on restart)"""
+    return list(reversed(restocking_orders))
 
 @app.get("/api/dashboard/summary")
 def get_dashboard_summary(

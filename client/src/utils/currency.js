@@ -26,3 +26,12 @@ export function convertAmount(amount, currency = 'USD') {
   }
   return amount
 }
+
+// Inverse of convertAmount: turn a value entered in the display currency back into USD,
+// which is the canonical currency all data and the API use.
+export function convertToUsd(amount, currency = 'USD') {
+  if (currency === 'JPY') {
+    return amount / USD_TO_JPY
+  }
+  return amount
+}

@@ -83,6 +83,24 @@ class TestDemandEndpoints:
                 assert item["trend"].lower() == "stable", \
                     f"New item {item['item_name']} should have stable trend"
 
+    def test_demand_forecasts_include_cost_and_lead_time(self, client):
+        """Test that every forecast has the unit cost and lead time restocking needs."""
+        response = client.get("/api/demand")
+        data = response.json()
+
+        for item in data:
+            assert isinstance(item["unit_cost"], (int, float))
+            assert item["unit_cost"] > 0
+            assert isinstance(item["lead_time_days"], int)
+            assert item["lead_time_days"] > 0
+
+    def test_psu_501_cost_matches_inventory(self, client):
+        """Test that the forecast unit cost agrees with inventory for the one shared SKU."""
+        forecast = next(i for i in client.get("/api/demand").json() if i["item_sku"] == "PSU-501")
+        inventory = next(i for i in client.get("/api/inventory").json() if i["sku"] == "PSU-501")
+
+        assert abs(forecast["unit_cost"] - inventory["unit_cost"]) < 0.01
+
 
 class TestBacklogEndpoints:
     """Test suite for backlog endpoints."""
