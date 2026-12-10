@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -106,6 +107,12 @@ export default {
     title: 'Orders',
     description: 'View and manage customer orders',
     allOrders: 'All Orders',
+    submittedOrders: 'Submitted Orders',
+    submittedOrdersEmpty: 'No restock orders have been submitted yet',
+    submittedOrdersError: 'Failed to load submitted orders',
+    leadTimeDays: '{days} days',
+    submittedDate: 'Submitted',
+    leadTime: 'Lead Time',
     totalOrders: 'Total Orders',
     totalRevenue: 'Total Revenue',
     avgOrderValue: 'Avg Order Value',
@@ -188,6 +195,39 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Get restock recommendations based on forecasted demand and your budget',
+    budget: 'Restocking Budget',
+    budgetInput: 'Budget (USD)',
+    currentBudget: 'Budget: {amount}',
+    fullRestockHint: 'Full restock of all shortfalls costs {amount}',
+    totalCost: 'Total Cost',
+    remainingBudget: 'Remaining Budget',
+    itemsRecommended: 'Items Recommended',
+    longestLeadTime: 'Longest Lead Time',
+    days: '{days} days',
+    recommendations: 'Recommendations',
+    empty: 'No items fit within the current budget. Increase the budget to see recommendations.',
+    placeOrder: 'Place Order',
+    placingOrder: 'Placing order...',
+    loadError: 'Failed to load recommendations',
+    orderError: 'Failed to place order',
+    orderSuccess: 'Order {orderNumber} submitted. Total: {total}. Expected delivery: {date}.',
+    viewOrders: 'View orders',
+    partialQty: '{qty} of {shortfall}',
+    table: {
+      item: 'Item',
+      trend: 'Trend',
+      demand: 'Current / Forecast',
+      unitCost: 'Unit Cost',
+      quantity: 'Recommended Qty',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time'
+    }
+  },
+
   // Filters
   filters: {
     timePeriod: 'Time Period',
@@ -206,7 +246,8 @@ export default {
     backordered: 'Backordered',
     inStock: 'In Stock',
     lowStock: 'Low Stock',
-    adequate: 'Adequate'
+    adequate: 'Adequate',
+    submitted: 'Submitted'
   },
 
   // Trends
