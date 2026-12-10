@@ -256,7 +256,7 @@ export default {
 .budget-value {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .budget-controls {
@@ -276,28 +276,28 @@ export default {
   align-items: center;
   gap: 0.5rem;
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .budget-input {
   width: 120px;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   border-radius: 6px;
   font-size: 0.875rem;
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .budget-hint {
   margin: 0.5rem 0 0;
   font-size: 0.813rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .place-order-btn {
   padding: 0.5rem 1.25rem;
-  background: #0f172a;
-  color: white;
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
   border: none;
   border-radius: 6px;
   font-size: 0.875rem;
@@ -306,18 +306,18 @@ export default {
 }
 
 .place-order-btn:hover:not(:disabled) {
-  background: #1e293b;
+  background: var(--bg-inverse-hover);
 }
 
 .place-order-btn:disabled {
-  background: #cbd5e1;
+  background: var(--border-strong);
   cursor: not-allowed;
 }
 
 .success-message {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  color: #166534;
+  background: var(--success-bg-soft);
+  border: 1px solid var(--success-border-alt);
+  color: var(--success-deep);
   padding: 1rem;
   border-radius: 8px;
   margin: 1rem 0;
@@ -326,18 +326,18 @@ export default {
 
 .success-message a {
   margin-left: 0.5rem;
-  color: #166534;
+  color: var(--success-deep);
   font-weight: 600;
 }
 
 .empty-state {
   padding: 2rem;
   text-align: center;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .sku {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 </style>

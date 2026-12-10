@@ -382,7 +382,7 @@ onBeforeUnmount(() => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -391,7 +391,7 @@ onBeforeUnmount(() => {
 }
 
 .modal-container {
-  background: white;
+  background: var(--bg-surface);
   border-radius: 12px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
   max-width: 600px;
@@ -411,20 +411,20 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   padding: 1.5rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border);
 }
 
 .modal-title {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
   letter-spacing: -0.025em;
 }
 
 .close-button {
   background: none;
   border: none;
-  color: #64748b;
+  color: var(--text-muted);
   cursor: pointer;
   padding: 0.5rem;
   display: flex;
@@ -435,8 +435,8 @@ onBeforeUnmount(() => {
 }
 
 .close-button:hover {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
 }
 
 .close-button:focus-visible,
@@ -457,18 +457,18 @@ textarea:focus-visible {
 .item-summary {
   padding-bottom: 1rem;
   margin-bottom: 1.25rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border);
 }
 
 .item-name {
   font-size: 1.125rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .item-sku {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--text-muted);
   margin-top: 0.25rem;
 }
 
@@ -488,18 +488,18 @@ textarea:focus-visible {
 label {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 input,
 textarea {
   padding: 0.5rem 0.75rem;
-  border: 1px solid #64748b;
+  border: 1px solid var(--text-muted);
   border-radius: 6px;
   font-size: 0.875rem;
   font-family: inherit;
-  color: #0f172a;
-  background: white;
+  color: var(--text-primary);
+  background: var(--bg-input);
 }
 
 textarea {
@@ -508,18 +508,18 @@ textarea {
 
 input[aria-invalid='true'],
 textarea[aria-invalid='true'] {
-  border-color: #b91c1c;
+  border-color: var(--danger-deep);
 }
 
 .field-error {
   font-size: 0.8125rem;
-  color: #b91c1c;
+  color: var(--danger-deep);
 }
 
 .error-message {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: var(--danger-bg-soft);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-fg);
   border-radius: 6px;
   padding: 0.75rem 1rem;
   margin-bottom: 1rem;
@@ -527,7 +527,7 @@ textarea[aria-invalid='true'] {
 }
 
 .state-message {
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 0.875rem;
   padding: 1rem 0;
 }
@@ -541,7 +541,7 @@ textarea[aria-invalid='true'] {
 
 .modal-footer {
   padding: 1rem 1.5rem;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--border);
 }
 
 .btn-primary,
@@ -555,13 +555,13 @@ textarea[aria-invalid='true'] {
 }
 
 .btn-primary {
-  background: #0f172a;
-  color: white;
-  border: 1px solid #0f172a;
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+  border: 1px solid var(--text-primary);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #1e293b;
+  background: var(--bg-inverse-hover);
 }
 
 .btn-primary:disabled {
@@ -570,13 +570,13 @@ textarea[aria-invalid='true'] {
 }
 
 .btn-secondary {
-  background: white;
-  color: #0f172a;
-  border: 1px solid #cbd5e1;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
 }
 
 .btn-secondary:hover {
-  background: #f1f5f9;
+  background: var(--bg-elevated);
 }
 
 .po-details {
@@ -588,19 +588,19 @@ textarea[aria-invalid='true'] {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.625rem 0;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .po-row dt {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .po-row dd {
   margin: 0;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--text-primary);
   text-align: right;
 }
 

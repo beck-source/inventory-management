@@ -3,7 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
   <title>Factory Inventory Management System</title>
+  <!--
+    Set data-theme synchronously, before first paint and before the JS bundle loads,
+    so a dark-theme user never sees a flash of the light theme. Keep the logic in sync
+    with getInitialTheme() in src/composables/useTheme.js.
+  -->
+  <script>
+    (function () {
+      var theme
+      try { theme = localStorage.getItem('app-theme') } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      }
+      document.documentElement.setAttribute('data-theme', theme)
+    })()
+  </script>
+  <!-- Dark canvas until App.vue styles load (in dev they are injected by JS) -->
+  <style>html[data-theme="dark"] { background: #0b1220; color-scheme: dark; }</style>
 </head>
 <body>
   <div id="app"></div>
