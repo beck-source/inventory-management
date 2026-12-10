@@ -6,6 +6,11 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
+    reports: 'Reports',
+    primaryNavigation: 'Primary navigation',
+    openMenu: 'Open navigation menu',
+    closeMenu: 'Close navigation menu',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -103,6 +108,17 @@ export default {
 
   // Orders
   orders: {
+    submitted: {
+      title: 'Submitted Orders',
+      empty: 'No restocking orders have been submitted yet.',
+      loadError: 'Failed to load submitted orders',
+      orderNumber: 'Order Number',
+      items: 'Items',
+      totalValue: 'Total Value',
+      submittedAt: 'Submitted',
+      leadTime: 'Lead Time',
+      expectedDelivery: 'Expected Delivery'
+    },
     title: 'Orders',
     description: 'View and manage customer orders',
     allOrders: 'All Orders',
@@ -167,6 +183,40 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan restocking purchases within a budget, prioritized by demand gap',
+    budgetLabel: 'Restocking Budget',
+    budgetSlider: 'Restocking budget slider',
+    updating: 'Updating recommendations...',
+    budget: 'Budget',
+    totalCost: 'Total Cost',
+    remainingBudget: 'Remaining Budget',
+    itemsCount: 'Items',
+    recommendedItems: 'Recommended Items',
+    partial: 'Partial',
+    fullyFunded: 'Full',
+    empty: 'No items recommended for this budget. Increase the budget to see recommendations.',
+    placeOrder: 'Place Order',
+    placingOrder: 'Placing order...',
+    orderPlaced: 'Order {orderNumber} submitted. Delivery lead time: {days} days.',
+    viewOrders: 'View orders',
+    loadError: 'Failed to load recommendations',
+    orderError: 'Failed to place order',
+    leadTimeDays: '{count} days',
+    table: {
+      sku: 'SKU',
+      name: 'Item Name',
+      trend: 'Trend',
+      demandGap: 'Demand Gap',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time'
+    }
+  },
+
   // Demand Forecast
   demand: {
     title: 'Demand Forecast',
@@ -200,6 +250,7 @@ export default {
 
   // Statuses
   status: {
+    submitted: 'Submitted',
     delivered: 'Delivered',
     shipped: 'Shipped',
     processing: 'Processing',
