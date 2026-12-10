@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from typing import List, Optional
+from typing import List, Optional, Literal
 from pydantic import BaseModel
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
@@ -120,10 +120,65 @@ class CreatePurchaseOrderRequest(BaseModel):
     expected_delivery_date: str
     notes: Optional[str] = None
 
+class Task(BaseModel):
+    id: int
+    title: str
+    priority: Literal['high', 'medium', 'low']
+    dueDate: str
+    status: Literal['pending', 'completed']
+
+class CreateTaskRequest(BaseModel):
+    title: str
+    priority: Literal['high', 'medium', 'low'] = 'medium'
+    dueDate: str
+
+# In-memory task store (resets on server restart).
+# IDs start above the mock user task IDs (1, 2, ...) used by the client.
+tasks_store: List[Task] = []
+next_task_id = 1001
+
 # API endpoints
 @app.get("/")
 def root():
     return {"message": "Factory Inventory Management System API", "version": "1.0.0"}
+
+@app.get("/api/tasks", response_model=List[Task])
+def get_tasks():
+    """Get user-created tasks (in-memory)"""
+    return tasks_store
+
+@app.post("/api/tasks", response_model=Task, status_code=201)
+def create_task(request: CreateTaskRequest):
+    """Create a new task, newest first"""
+    global next_task_id
+    task = Task(
+        id=next_task_id,
+        title=request.title,
+        priority=request.priority,
+        dueDate=request.dueDate,
+        status='pending'
+    )
+    next_task_id += 1
+    tasks_store.insert(0, task)
+    return task
+
+@app.patch("/api/tasks/{task_id}", response_model=Task)
+def toggle_task(task_id: int):
+    """Toggle a task between pending and completed"""
+    for task in tasks_store:
+        if task.id == task_id:
+            task.status = 'completed' if task.status == 'pending' else 'pending'
+            return task
+    raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
+
+@app.delete("/api/tasks/{task_id}")
+def delete_task(task_id: int):
+    """Delete a task"""
+    for index, task in enumerate(tasks_store):
+        if task.id == task_id:
+            tasks_store.pop(index)
+            return {"message": f"Task {task_id} deleted"}
+    raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
 
 @app.get("/api/inventory", response_model=List[InventoryItem])
 def get_inventory(
