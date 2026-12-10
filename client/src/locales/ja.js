@@ -6,8 +6,13 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
-    subtitle: '在庫管理システム'
+    subtitle: '在庫管理システム',
+    reports: 'レポート',
+    groupOperations: 'オペレーション',
+    groupAnalytics: '分析',
+    openMenu: 'ナビゲーションを開く'
   },
 
   // Dashboard
@@ -103,6 +108,11 @@ export default {
 
   // Orders
   orders: {
+    submittedOrders: '発注済みの注文',
+    noSubmittedOrders: '発注済みの補充注文はまだありません',
+    leadTime: 'リードタイム',
+    leadTimeDays: '{days}日',
+    submittedOn: '発注日',
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
@@ -168,6 +178,29 @@ export default {
   },
 
   // Demand Forecast
+  restocking: {
+    title: '補充発注',
+    description: '予算を選択して、需要が増加している商品を発注します',
+    budgetLabel: '補充予算',
+    recommendationsTitle: '推奨商品',
+    table: {
+      sku: 'SKU',
+      name: '商品名',
+      quantity: '数量',
+      unitCost: '単価',
+      lineTotal: '小計'
+    },
+    totalCost: '合計金額',
+    remainingBudget: '残りの予算',
+    empty: 'この予算内で購入できる推奨商品はありません',
+    placeOrder: '発注する',
+    placing: '発注中...',
+    success: '注文 {orderNumber} を発注しました。リードタイム: {days}日。納品予定日:',
+    viewOrders: '注文を表示',
+    error: '発注に失敗しました',
+    loadError: '推奨商品の読み込みに失敗しました'
+  },
+
   demand: {
     title: '需要予測',
     description: '需要動向の分析と将来のニーズの予測',

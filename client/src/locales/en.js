@@ -6,8 +6,13 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
-    subtitle: 'Inventory Management System'
+    subtitle: 'Inventory Management System',
+    reports: 'Reports',
+    groupOperations: 'Operations',
+    groupAnalytics: 'Analytics',
+    openMenu: 'Open navigation'
   },
 
   // Dashboard
@@ -103,6 +108,11 @@ export default {
 
   // Orders
   orders: {
+    submittedOrders: 'Submitted Orders',
+    noSubmittedOrders: 'No restocking orders have been submitted yet',
+    leadTime: 'Lead Time',
+    leadTimeDays: '{days} days',
+    submittedOn: 'Submitted On',
     title: 'Orders',
     description: 'View and manage customer orders',
     allOrders: 'All Orders',
@@ -168,6 +178,29 @@ export default {
   },
 
   // Demand Forecast
+  restocking: {
+    title: 'Restocking',
+    description: 'Choose a budget and order the items with rising demand',
+    budgetLabel: 'Restocking budget',
+    recommendationsTitle: 'Recommended Items',
+    table: {
+      sku: 'SKU',
+      name: 'Item Name',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total'
+    },
+    totalCost: 'Total Cost',
+    remainingBudget: 'Remaining Budget',
+    empty: 'No recommended items fit within this budget',
+    placeOrder: 'Place Order',
+    placing: 'Placing order...',
+    success: 'Order {orderNumber} submitted. Lead time: {days} days. Expected delivery:',
+    viewOrders: 'View orders',
+    error: 'Failed to place the order',
+    loadError: 'Failed to load recommendations'
+  },
+
   demand: {
     title: 'Demand Forecast',
     description: 'Analyze demand trends and forecasts',

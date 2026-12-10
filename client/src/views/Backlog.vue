@@ -31,8 +31,8 @@
         <div class="card-header">
           <h3 class="card-title">Backlog Items</h3>
         </div>
-        <div v-if="backlogItems.length === 0" style="padding: 3rem; text-align: center;">
-          <p style="font-size: 1.125rem; color: #10b981; font-weight: 600;">
+        <div v-if="backlogItems.length === 0" class="backlog-empty">
+          <p class="backlog-empty-text">
             ✓ No backlog items - all orders can be fulfilled!
           </p>
         </div>
@@ -150,3 +150,18 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+/* Empty state shown when there is no shortage */
+.backlog-empty {
+  padding: var(--space-10);
+  text-align: center;
+}
+
+.backlog-empty-text {
+  font-size: var(--text-lg);
+  color: var(--color-success);
+  font-weight: 600;
+  margin: 0;
+}
+</style>
