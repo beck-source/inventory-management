@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -126,6 +127,50 @@ export default {
       status: 'Status',
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
+    },
+    submitted: {
+      title: 'Submitted Orders',
+      empty: 'No restock orders have been submitted yet.',
+      failed: 'Failed to load submitted orders',
+      orderNumber: 'Order Number',
+      items: 'Items',
+      totalCost: 'Total Cost',
+      submittedDate: 'Submitted',
+      leadTime: 'Lead Time',
+      days: '{count} days',
+      expectedDelivery: 'Expected Delivery',
+      status: 'Status',
+      submitted: 'Submitted'
+    }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Set a budget and place a restock order for items with forecasted demand above current demand',
+    budget: 'Budget',
+    totalCost: 'Total Cost',
+    remaining: 'Remaining Budget',
+    leadTime: 'Delivery Lead Time',
+    days: '{count} days',
+    budgetLabel: 'Restock budget',
+    recommended: 'Recommended Items',
+    noRecommendation: 'No items can be purchased with the current budget. Increase the budget to see recommendations.',
+    noGap: 'No items have forecasted demand above current demand.',
+    placeOrder: 'Place Order',
+    submitting: 'Submitting...',
+    successTitle: 'Restock order submitted',
+    orderNumber: 'Order number',
+    viewOrders: 'View submitted orders',
+    failed: 'Failed to place order',
+    table: {
+      sku: 'SKU',
+      itemName: 'Item',
+      supplier: 'Supplier',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time'
     }
   },
 
