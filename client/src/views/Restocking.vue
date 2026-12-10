@@ -68,7 +68,7 @@
     <div class="actions">
       <button
         type="button"
-        class="place-order-btn"
+        class="btn btn-primary place-order-btn"
         :disabled="items.length === 0 || submitting"
         @click="placeOrder"
       >
@@ -188,80 +188,72 @@ export default {
 .budget-control {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
-  padding: 1.5rem;
+  gap: var(--space-6);
 }
 
 .budget-label {
   font-weight: 600;
-  color: #0f172a;
+  color: var(--color-text);
   white-space: nowrap;
 }
 
 .budget-slider {
   flex: 1;
+  accent-color: var(--color-accent);
 }
 
 .budget-value {
   min-width: 100px;
   text-align: right;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #0f172a;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
 }
 
 .empty-message {
-  padding: 1.5rem;
-  color: #64748b;
+  padding: var(--space-6);
+  color: var(--color-text-muted);
   text-align: center;
 }
 
 .summary {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 1rem 1.5rem;
-  border-top: 1px solid #e2e8f0;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--color-border);
   align-items: flex-end;
 }
 
 .summary-row {
   display: flex;
-  gap: 1.5rem;
-  color: #64748b;
+  gap: var(--space-6);
+  color: var(--color-text-secondary);
 }
 
 .summary-row strong {
-  color: #0f172a;
+  color: var(--color-text);
   min-width: 100px;
   text-align: right;
 }
 
 .actions {
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-4);
 }
 
-.place-order-btn {
-  background: #0f172a;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 0.625rem 1.25rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
+/* Visuals come from the shared .btn .btn-primary; only the disabled state is local */
 .place-order-btn:disabled {
-  background: #cbd5e1;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .confirmation {
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-left: 4px solid #10b981;
-  border-radius: 8px;
-  padding: 1rem 1.5rem;
-  color: #0f172a;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-success);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-6);
+  color: var(--color-text);
 }
 </style>
