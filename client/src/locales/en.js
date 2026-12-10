@@ -6,6 +6,11 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
+    reports: 'Reports',
+    primaryNavigation: 'Primary navigation',
+    openMenu: 'Open navigation menu',
+    closeMenu: 'Close navigation menu',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -103,6 +108,17 @@ export default {
 
   // Orders
   orders: {
+    submitted: {
+      title: 'Submitted Orders',
+      empty: 'No restocking orders have been submitted yet.',
+      loadError: 'Failed to load submitted orders',
+      orderNumber: 'Order Number',
+      items: 'Items',
+      totalValue: 'Total Value',
+      submittedAt: 'Submitted',
+      leadTime: 'Lead Time',
+      expectedDelivery: 'Expected Delivery'
+    },
     title: 'Orders',
     description: 'View and manage customer orders',
     allOrders: 'All Orders',
@@ -167,6 +183,40 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan restocking purchases within a budget, prioritized by demand gap',
+    budgetLabel: 'Restocking Budget',
+    budgetSlider: 'Restocking budget slider',
+    updating: 'Updating recommendations...',
+    budget: 'Budget',
+    totalCost: 'Total Cost',
+    remainingBudget: 'Remaining Budget',
+    itemsCount: 'Items',
+    recommendedItems: 'Recommended Items',
+    partial: 'Partial',
+    fullyFunded: 'Full',
+    empty: 'No items recommended for this budget. Increase the budget to see recommendations.',
+    placeOrder: 'Place Order',
+    placingOrder: 'Placing order...',
+    orderPlaced: 'Order {orderNumber} submitted. Delivery lead time: {days} days.',
+    viewOrders: 'View orders',
+    loadError: 'Failed to load recommendations',
+    orderError: 'Failed to place order',
+    leadTimeDays: '{count} days',
+    table: {
+      sku: 'SKU',
+      name: 'Item Name',
+      trend: 'Trend',
+      demandGap: 'Demand Gap',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time'
+    }
+  },
+
   // Demand Forecast
   demand: {
     title: 'Demand Forecast',
@@ -200,6 +250,7 @@ export default {
 
   // Statuses
   status: {
+    submitted: 'Submitted',
     delivered: 'Delivered',
     shipped: 'Shipped',
     processing: 'Processing',
@@ -245,6 +296,36 @@ export default {
     sanFrancisco: 'San Francisco',
     london: 'London',
     tokyo: 'Tokyo'
+  },
+
+  // Reports
+  reports: {
+    title: 'Performance Reports',
+    description: 'View quarterly performance metrics and monthly trends',
+    quarterlyPerformance: 'Quarterly Performance',
+    monthlyRevenueTrend: 'Monthly Revenue Trend',
+    monthOverMonth: 'Month-over-Month Analysis',
+    loadError: 'Failed to load reports',
+    empty: 'No report data matches the selected filters',
+    notAvailable: 'N/A',
+    table: {
+      quarter: 'Quarter',
+      totalOrders: 'Total Orders',
+      totalRevenue: 'Total Revenue',
+      avgOrderValue: 'Avg Order Value',
+      fulfillmentRate: 'Fulfillment Rate',
+      month: 'Month',
+      orders: 'Orders',
+      revenue: 'Revenue',
+      change: 'Change',
+      growthRate: 'Growth Rate'
+    },
+    stats: {
+      totalRevenue: 'Total Revenue (YTD)',
+      avgMonthlyRevenue: 'Avg Monthly Revenue',
+      totalOrders: 'Total Orders (YTD)',
+      bestQuarter: 'Best Performing Quarter'
+    }
   },
 
   // Months
@@ -302,6 +383,51 @@ export default {
     dueDate: 'Due Date',
     addTask: 'Add Task',
     noTasks: 'No tasks yet. Add your first task above!'
+  },
+
+  // Purchase Orders
+  purchaseOrders: {
+    createPO: 'Create PO',
+    viewPO: 'View PO',
+    createTitle: 'Create Purchase Order',
+    viewTitle: 'Purchase Order',
+    orderId: 'Order ID',
+    sku: 'SKU',
+    product: 'Product',
+    shortage: 'Shortage',
+    units: 'units',
+    supplierName: 'Supplier',
+    quantity: 'Quantity',
+    unitCostUsd: 'Unit Cost (USD)',
+    unitCost: 'Unit Cost',
+    expectedDelivery: 'Expected Delivery',
+    total: 'Total',
+    convertedHint: 'Unit cost is entered in USD; total shown converted to yen.',
+    notes: 'Notes',
+    poNumber: 'PO Number',
+    status: 'Status',
+    createdDate: 'Created',
+    cancel: 'Cancel',
+    close: 'Close',
+    submit: 'Create Purchase Order',
+    submitting: 'Creating...',
+    statuses: {
+      pending: 'Pending',
+      ordered: 'Ordered',
+      received: 'Received',
+      cancelled: 'Cancelled'
+    },
+    errors: {
+      supplierRequired: 'Supplier name is required.',
+      supplierTooLong: 'Supplier name must be 200 characters or fewer.',
+      quantityInvalid: 'Quantity must be a whole number greater than 0.',
+      unitCostInvalid: 'Unit cost must be 0 or more.',
+      dateRequired: 'Expected delivery date is required.',
+      datePast: 'Expected delivery date cannot be in the past.',
+      notesTooLong: 'Notes must be 1000 characters or fewer.',
+      createFailed: 'Failed to create the purchase order.',
+      loadFailed: 'Failed to load the purchase order.'
+    }
   },
 
   // Language

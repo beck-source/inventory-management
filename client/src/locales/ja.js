@@ -6,6 +6,11 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
+    reports: 'レポート',
+    primaryNavigation: 'メインナビゲーション',
+    openMenu: 'ナビゲーションメニューを開く',
+    closeMenu: 'ナビゲーションメニューを閉じる',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -103,6 +108,17 @@ export default {
 
   // Orders
   orders: {
+    submitted: {
+      title: '送信済み注文',
+      empty: '送信済みの補充注文はまだありません。',
+      loadError: '送信済み注文の読み込みに失敗しました',
+      orderNumber: '注文番号',
+      items: '品目',
+      totalValue: '合計金額',
+      submittedAt: '送信日',
+      leadTime: 'リードタイム',
+      expectedDelivery: '納品予定日'
+    },
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
@@ -167,6 +183,40 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '予算の範囲内で、需要ギャップの大きい順に補充購入を計画します',
+    budgetLabel: '補充予算',
+    budgetSlider: '補充予算スライダー',
+    updating: '推奨内容を更新中...',
+    budget: '予算',
+    totalCost: '合計コスト',
+    remainingBudget: '残予算',
+    itemsCount: '品目数',
+    recommendedItems: '推奨品目',
+    partial: '一部のみ',
+    fullyFunded: '全量',
+    empty: 'この予算では推奨品目がありません。予算を増やしてください。',
+    placeOrder: '発注する',
+    placingOrder: '発注中...',
+    orderPlaced: '注文 {orderNumber} を送信しました。納期リードタイム: {days}日',
+    viewOrders: '注文を表示',
+    loadError: '推奨内容の読み込みに失敗しました',
+    orderError: '発注に失敗しました',
+    leadTimeDays: '{count}日',
+    table: {
+      sku: 'SKU',
+      name: '品目名',
+      trend: 'トレンド',
+      demandGap: '需要ギャップ',
+      quantity: '数量',
+      unitCost: '単価',
+      lineTotal: '小計',
+      leadTime: 'リードタイム'
+    }
+  },
+
   // Demand Forecast
   demand: {
     title: '需要予測',
@@ -200,6 +250,7 @@ export default {
 
   // Statuses
   status: {
+    submitted: '送信済み',
     delivered: '配達済み',
     shipped: '出荷済み',
     processing: '処理中',
@@ -245,6 +296,36 @@ export default {
     sanFrancisco: 'サンフランシスコ',
     london: 'ロンドン',
     tokyo: '東京'
+  },
+
+  // Reports
+  reports: {
+    title: 'パフォーマンスレポート',
+    description: '四半期ごとの業績指標と月次トレンドを表示します',
+    quarterlyPerformance: '四半期業績',
+    monthlyRevenueTrend: '月次売上推移',
+    monthOverMonth: '前月比分析',
+    loadError: 'レポートの読み込みに失敗しました',
+    empty: '選択したフィルターに該当するレポートデータがありません',
+    notAvailable: '該当なし',
+    table: {
+      quarter: '四半期',
+      totalOrders: '総注文数',
+      totalRevenue: '総売上',
+      avgOrderValue: '平均注文額',
+      fulfillmentRate: '出荷達成率',
+      month: '月',
+      orders: '注文数',
+      revenue: '売上',
+      change: '増減',
+      growthRate: '成長率'
+    },
+    stats: {
+      totalRevenue: '総売上（年初来）',
+      avgMonthlyRevenue: '月平均売上',
+      totalOrders: '総注文数（年初来）',
+      bestQuarter: '最高業績の四半期'
+    }
   },
 
   // Months
@@ -302,6 +383,51 @@ export default {
     dueDate: '期限',
     addTask: 'タスクを追加',
     noTasks: 'タスクがありません。上記からタスクを追加してください！'
+  },
+
+  // Purchase Orders
+  purchaseOrders: {
+    createPO: '発注書を作成',
+    viewPO: '発注書を表示',
+    createTitle: '発注書の作成',
+    viewTitle: '発注書',
+    orderId: '注文ID',
+    sku: 'SKU',
+    product: '商品',
+    shortage: '不足数',
+    units: '個',
+    supplierName: '仕入先',
+    quantity: '数量',
+    unitCostUsd: '単価 (USD)',
+    unitCost: '単価',
+    expectedDelivery: '納品予定日',
+    total: '合計',
+    convertedHint: '単価はUSDで入力します。合計は円に換算して表示しています。',
+    notes: '備考',
+    poNumber: '発注書番号',
+    status: 'ステータス',
+    createdDate: '作成日',
+    cancel: 'キャンセル',
+    close: '閉じる',
+    submit: '発注書を作成',
+    submitting: '作成中...',
+    statuses: {
+      pending: '保留中',
+      ordered: '発注済み',
+      received: '受領済み',
+      cancelled: 'キャンセル済み'
+    },
+    errors: {
+      supplierRequired: '仕入先名を入力してください。',
+      supplierTooLong: '仕入先名は200文字以内で入力してください。',
+      quantityInvalid: '数量は1以上の整数で入力してください。',
+      unitCostInvalid: '単価は0以上で入力してください。',
+      dateRequired: '納品予定日を入力してください。',
+      datePast: '納品予定日に過去の日付は指定できません。',
+      notesTooLong: '備考は1000文字以内で入力してください。',
+      createFailed: '発注書の作成に失敗しました。',
+      loadFailed: '発注書の読み込みに失敗しました。'
+    }
   },
 
   // Language

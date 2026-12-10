@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: find-modal-duplication
+expected_outcome: |
+  A report that finds shared overlay/header/close boilerplate across the *Modal.vue components and proposes a shared BaseModal component with named slots, checking existing composables first, with no edits.

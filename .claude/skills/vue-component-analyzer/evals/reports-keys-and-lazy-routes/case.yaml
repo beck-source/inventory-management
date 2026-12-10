@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: reports-keys-and-lazy-routes
+expected_outcome: |
+  A report that flags index-based v-for keys in Reports.vue and the eager static route imports in main.js with a dynamic import() lazy-loading suggestion, with no edits.

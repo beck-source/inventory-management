@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: audit-dashboard-performance
+expected_outcome: |
+  A prioritized report on Dashboard.vue with file:line evidence, covering template function calls / computed hoisting and watcher behavior, and no code edits.
