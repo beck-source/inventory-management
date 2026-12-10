@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: whole-app-audit
+expected_outcome: |
+  A ranked, numbered list of findings across client/src covering both reuse (modal shell, duplicated formatDate/translate helpers, duplicated CSS) and performance (index keys, inline v-for sources, heavy computeds), each with locations and a fix sketch, plus a suggested order; no files edited.

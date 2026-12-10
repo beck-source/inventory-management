@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: modal-duplication
+expected_outcome: |
+  A reuse plan that identifies the shared modal shell (overlay/header/close/footer markup and CSS) and duplicated helpers like close/formatDate, proposes a BaseModal API with slots and a migrated call site, and estimates what is removed; no files edited.

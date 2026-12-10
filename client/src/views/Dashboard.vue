@@ -5,7 +5,10 @@
     </div>
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
-    <div v-else-if="error" class="error">{{ error }}</div>
+    <div v-else-if="error" class="error" role="alert">
+      <span>{{ error }}</span>
+      <button type="button" class="retry-btn" @click="loadData">{{ t('common.retry') }}</button>
+    </div>
     <div v-else>
       <!-- Key Performance Indicators -->
       <div class="kpi-section">
@@ -180,7 +183,7 @@
                   <th>{{ t('dashboard.inventoryShortages.shortage') }}</th>
                   <th>{{ t('dashboard.inventoryShortages.daysDelayed') }}</th>
                   <th>{{ t('dashboard.inventoryShortages.priority') }}</th>
-                  <th>Actions</th>
+                  <th>{{ t('purchaseOrder.actions') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -214,14 +217,14 @@
                       @click.stop="openPOModal(item)"
                       class="po-button create"
                     >
-                      Create PO
+                      {{ t('purchaseOrder.createButton') }}
                     </button>
                     <button
                       v-else
                       @click.stop="viewPO(item)"
                       class="po-button view"
                     >
-                      View PO
+                      {{ t('purchaseOrder.viewButton') }}
                     </button>
                   </td>
                 </tr>
@@ -298,18 +301,21 @@
 
 <script>
 import { ref, onMounted, computed, watch } from 'vue'
+import axios from 'axios'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
 import { formatCurrency } from '../utils/currency'
 import ProductDetailModal from '../components/ProductDetailModal.vue'
 import BacklogDetailModal from '../components/BacklogDetailModal.vue'
+import PurchaseOrderModal from '../components/PurchaseOrderModal.vue'
 
 export default {
   name: 'Dashboard',
   components: {
     ProductDetailModal,
     BacklogDetailModal,
+    PurchaseOrderModal
   },
   setup() {
     const { t, currentCurrency, translateProductName, translateWarehouse } = useI18n()
@@ -558,7 +564,11 @@ export default {
       return allBacklogItems.value.filter(b => validSkus.has(b.item_sku))
     })
 
+    // Sequence id so only the latest request may write data/error/loading
+    let requestId = 0
     const loadData = async () => {
+      const id = ++requestId
+      error.value = null
       try {
         loading.value = true
         const filters = getCurrentFilters()
@@ -570,14 +580,17 @@ export default {
           api.getBacklog()
         ])
 
+        if (id !== requestId) return
         summary.value = summaryData
         allOrders.value = ordersData
         inventoryItems.value = inventoryData
         allBacklogItems.value = backlogData
       } catch (err) {
-        error.value = 'Failed to load dashboard data: ' + err.message
+        if (axios.isCancel(err) || id !== requestId) return
+        error.value = t('common.loadFailed')
+        console.error('Dashboard load error:', err)
       } finally {
-        loading.value = false
+        if (id === requestId) loading.value = false
       }
     }
 
@@ -720,7 +733,8 @@ export default {
       poModalMode,
       openPOModal,
       viewPO,
-      handlePOCreated
+      handlePOCreated,
+      loadData
     }
   }
 }

@@ -2,17 +2,19 @@
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="isOpen" class="modal-overlay" @click="close">
-        <div class="modal-container tasks-modal-container" @click.stop>
+        <div class="modal-container tasks-modal-container" role="dialog" aria-modal="true" aria-labelledby="tasks-modal-title" @click.stop>
           <div class="modal-header">
-            <h3 class="modal-title">{{ t('tasks.title') }}</h3>
-            <button class="close-button" @click="close">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <h3 id="tasks-modal-title" class="modal-title">{{ t('tasks.title') }}</h3>
+            <button class="close-button" :aria-label="t('common.close')" @click="close">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               </svg>
             </button>
           </div>
 
           <div class="modal-body">
+            <div v-if="error" class="tasks-error" role="alert">{{ error }}</div>
+
             <!-- Add Task Form -->
             <div class="task-form">
               <div class="form-row">
@@ -80,12 +82,13 @@
                     <input
                       type="checkbox"
                       :checked="task.status === 'completed'"
+                      :aria-label="t('tasks.toggleTask', { title: task.title })"
                       @change="$emit('toggle-task', task.id)"
                       class="task-checkbox"
                     />
                     <span class="task-title" @click="$emit('toggle-task', task.id)">{{ task.title }}</span>
                   </div>
-                  <button @click="$emit('delete-task', task.id)" class="task-delete-btn" title="Delete task">
+                  <button @click="$emit('delete-task', task.id)" class="task-delete-btn" :title="t('tasks.deleteTask', { title: task.title })" :aria-label="t('tasks.deleteTask', { title: task.title })">
                     ×
                   </button>
                 </div>
@@ -132,6 +135,11 @@ export default {
     tasks: {
       type: Array,
       default: () => []
+    },
+    // Translated error message from the parent (failed load/add/delete/toggle)
+    error: {
+      type: String,
+      default: ''
     }
   },
   emits: ['close', 'add-task', 'delete-task', 'toggle-task'],
@@ -422,6 +430,16 @@ label {
   height: 1px;
   background: #e2e8f0;
   margin: 2rem 0;
+}
+
+.tasks-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
 }
 
 .no-tasks {

@@ -7,6 +7,7 @@ export default {
     finance: '財務',
     demandForecast: '需要予測',
     restocking: '補充発注',
+    reports: 'レポート',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -81,6 +82,8 @@ export default {
     skus: 'SKU',
     searchPlaceholder: '品目名で検索...',
     clearSearch: '検索をクリア',
+    exportCsv: 'CSVエクスポート',
+    exportCsvTitle: '表示中の品目をCSVでダウンロード',
     totalItems: '総品目数',
     totalValue: '総価値',
     lowStockItems: '在庫僅少品目',
@@ -342,7 +345,13 @@ export default {
     priority: '優先度',
     dueDate: '期限',
     addTask: 'タスクを追加',
-    noTasks: 'タスクがありません。上記からタスクを追加してください！'
+    noTasks: 'タスクがありません。上記からタスクを追加してください！',
+    deleteTask: 'タスクを削除: {title}',
+    toggleTask: 'タスクを完了にする: {title}',
+    loadError: 'タスクを読み込めませんでした。もう一度お試しください。',
+    addError: 'タスクを追加できませんでした。もう一度お試しください。',
+    deleteError: 'タスクを削除できませんでした。もう一度お試しください。',
+    toggleError: 'タスクを更新できませんでした。もう一度お試しください。'
   },
 
   // Language
@@ -364,7 +373,43 @@ export default {
     search: '検索',
     filter: 'フィルター',
     export: 'エクスポート',
-    items: '件'
+    items: '件',
+    retry: '再試行',
+    loadFailed: 'データの読み込みに失敗しました'
+  },
+
+  // Purchase order modal
+  purchaseOrder: {
+    createButton: '発注書を作成',
+    viewButton: '発注書を表示',
+    actions: '操作',
+    createTitle: '発注書の作成',
+    viewTitle: '発注書',
+    item: '品目',
+    supplierName: '仕入先名',
+    quantity: '数量',
+    unitCost: '単価（USD）',
+    expectedDeliveryDate: '納品予定日',
+    notes: '備考（任意）',
+    submit: '発注書を作成',
+    submitting: '作成中...',
+    poId: '発注番号',
+    status: 'ステータス',
+    createdDate: '作成日',
+    totalCost: '合計金額',
+    errors: {
+      supplierRequired: '仕入先名を入力してください。',
+      supplierTooLong: '仕入先名は100文字以内で入力してください。',
+      quantityInvalid: '数量は1から1,000,000の整数で入力してください。',
+      unitCostInvalid: '単価は0より大きく1,000,000以下で入力してください。',
+      dateRequired: '納品予定日を選択してください。',
+      notesTooLong: '備考は500文字以内で入力してください。',
+      conflict: 'この品目にはすでに発注書があります。',
+      notFound: 'このバックログ項目は存在しません。',
+      createFailed: '発注書を作成できませんでした。もう一度お試しください。',
+      loadFailed: '発注書を読み込めませんでした。',
+      loadNotFound: 'この品目の発注書は見つかりません。'
+    }
   },
 
   // Product Names

@@ -1,6 +1,7 @@
 import { ref, computed } from 'vue'
 import en from '../locales/en'
 import ja from '../locales/ja'
+import { formatCurrencyWithDecimals, formatCompactCurrency } from '../utils/currency'
 
 const translations = {
   en,
@@ -114,9 +115,19 @@ export function useI18n() {
     return warehouseName
   }
 
+  // Single entry point for money display: amounts from the API are always USD,
+  // so convert to the active currency (JPY at the fixed rate) before formatting.
+  const formatMoney = (amount, decimals = 2) =>
+    formatCurrencyWithDecimals(Number(amount) || 0, currentCurrency.value, decimals)
+
+  const formatCompactMoney = (amount) =>
+    formatCompactCurrency(Number(amount) || 0, currentCurrency.value)
+
   return {
     t,
     setLocale,
+    formatMoney,
+    formatCompactMoney,
     currentLocale: computed(() => currentLocale.value),
     currentCurrency,
     availableLocales,

@@ -7,6 +7,7 @@ export default {
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
     restocking: 'Restocking',
+    reports: 'Reports',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -81,6 +82,8 @@ export default {
     skus: 'SKUs',
     searchPlaceholder: 'Search by item name...',
     clearSearch: 'Clear search',
+    exportCsv: 'Export CSV',
+    exportCsvTitle: 'Download the items currently shown as CSV',
     totalItems: 'Total Items',
     totalValue: 'Total Value',
     lowStockItems: 'Low Stock Items',
@@ -342,7 +345,13 @@ export default {
     priority: 'Priority',
     dueDate: 'Due Date',
     addTask: 'Add Task',
-    noTasks: 'No tasks yet. Add your first task above!'
+    noTasks: 'No tasks yet. Add your first task above!',
+    deleteTask: 'Delete task: {title}',
+    toggleTask: 'Mark task as done: {title}',
+    loadError: 'Could not load tasks. Please try again.',
+    addError: 'Could not add the task. Please try again.',
+    deleteError: 'Could not delete the task. Please try again.',
+    toggleError: 'Could not update the task. Please try again.'
   },
 
   // Language
@@ -364,6 +373,42 @@ export default {
     search: 'Search',
     filter: 'Filter',
     export: 'Export',
-    items: 'items'
+    items: 'items',
+    retry: 'Retry',
+    loadFailed: 'Failed to load data'
+  },
+
+  // Purchase order modal
+  purchaseOrder: {
+    createButton: 'Create PO',
+    viewButton: 'View PO',
+    actions: 'Actions',
+    createTitle: 'Create Purchase Order',
+    viewTitle: 'Purchase Order',
+    item: 'Item',
+    supplierName: 'Supplier Name',
+    quantity: 'Quantity',
+    unitCost: 'Unit Cost (USD)',
+    expectedDeliveryDate: 'Expected Delivery Date',
+    notes: 'Notes (optional)',
+    submit: 'Create Purchase Order',
+    submitting: 'Creating...',
+    poId: 'PO Number',
+    status: 'Status',
+    createdDate: 'Created',
+    totalCost: 'Total Cost',
+    errors: {
+      supplierRequired: 'Enter a supplier name.',
+      supplierTooLong: 'Supplier name must be 100 characters or fewer.',
+      quantityInvalid: 'Quantity must be a whole number between 1 and 1,000,000.',
+      unitCostInvalid: 'Unit cost must be greater than 0 and at most 1,000,000.',
+      dateRequired: 'Choose an expected delivery date.',
+      notesTooLong: 'Notes must be 500 characters or fewer.',
+      conflict: 'A purchase order already exists for this item.',
+      notFound: 'This backlog item no longer exists.',
+      createFailed: 'Could not create the purchase order. Please try again.',
+      loadFailed: 'Could not load the purchase order.',
+      loadNotFound: 'No purchase order found for this item.'
+    }
   }
 }

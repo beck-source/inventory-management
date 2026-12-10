@@ -117,5 +117,11 @@ export const api = {
   async getRestockOrders() {
     const response = await axios.get(`${API_BASE_URL}/restock-orders`)
     return response.data
+  },
+
+  async getRestockOrderById(orderId, options = {}) {
+    // fetch one restock order
+    const response = await axios.get(`${API_BASE_URL}/restock-orders/${orderId}`, { params: { ...options } })
+    return response.data
   }
 }

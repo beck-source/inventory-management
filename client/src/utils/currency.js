@@ -20,6 +20,17 @@ export function formatCurrencyWithDecimals(amount, currency = 'USD', decimals = 
   return `$${amount.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`
 }
 
+// Short axis-style label (e.g. $800K, ¥120M). Converts from USD first.
+export function formatCompactCurrency(amount, currency = 'USD') {
+  const isJpy = currency === 'JPY'
+  const value = isJpy ? Math.round(amount * USD_TO_JPY) : amount
+  const compact = new Intl.NumberFormat(isJpy ? 'ja-JP' : 'en-US', {
+    notation: 'compact',
+    maximumFractionDigits: 1
+  }).format(value)
+  return `${isJpy ? '¥' : '$'}${compact}`
+}
+
 export function convertAmount(amount, currency = 'USD') {
   if (currency === 'JPY') {
     return Math.round(amount * USD_TO_JPY)

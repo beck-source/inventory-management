@@ -6,7 +6,10 @@
     </div>
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
-    <div v-else-if="error" class="error">{{ error }}</div>
+    <div v-else-if="error" class="error" role="alert">
+      <span>{{ error }}</span>
+      <button type="button" class="retry-btn" @click="loadForecasts">{{ t('common.retry') }}</button>
+    </div>
     <div v-else>
       <div class="demand-trend-cards">
         <div class="trend-card increasing-card">
@@ -112,6 +115,7 @@
 
 <script>
 import { ref, onMounted, watch, computed } from 'vue'
+import axios from 'axios'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
@@ -139,7 +143,11 @@ export default {
       return allForecasts.value.filter(f => validSkus.has(f.item_sku))
     })
 
+    // Sequence id so only the latest request may write data/error/loading
+    let requestId = 0
     const loadForecasts = async () => {
+      const id = ++requestId
+      error.value = null
       try {
         loading.value = true
         const filters = getCurrentFilters()
@@ -152,12 +160,15 @@ export default {
           })
         ])
 
+        if (id !== requestId) return
         allForecasts.value = forecastsData
         inventoryItems.value = inventoryData
       } catch (err) {
-        error.value = 'Failed to load demand forecasts: ' + err.message
+        if (axios.isCancel(err) || id !== requestId) return
+        error.value = t('common.loadFailed')
+        console.error('Demand load error:', err)
       } finally {
-        loading.value = false
+        if (id === requestId) loading.value = false
       }
     }
 

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: single-file-dashboard
+expected_outcome: |
+  A prioritized report on Dashboard.vue with verified file:line evidence, a split proposal for the oversized component, render-time/computed findings calibrated to the small data size, and duplication with other files noted; no files edited.

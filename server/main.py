@@ -1,6 +1,6 @@
 import itertools
 import math
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
@@ -151,6 +151,8 @@ class BacklogItem(BaseModel):
     days_delayed: int
     priority: str
     has_purchase_order: Optional[bool] = False
+    # The Dashboard branches on this to show "Create PO" vs "View PO".
+    purchase_order_id: Optional[str] = None
 
 class PurchaseOrder(BaseModel):
     id: str
@@ -164,12 +166,27 @@ class PurchaseOrder(BaseModel):
     notes: Optional[str] = None
 
 class CreatePurchaseOrderRequest(BaseModel):
-    backlog_item_id: str
-    supplier_name: str
-    quantity: int
-    unit_cost: float
-    expected_delivery_date: str
-    notes: Optional[str] = None
+    # Bounds keep a direct API caller from storing huge values or crashing
+    # arithmetic with hundreds-of-digits integers (audit SEC-5/SEC-6).
+    backlog_item_id: str = Field(..., min_length=1, max_length=50)
+    supplier_name: str = Field(..., min_length=1, max_length=100)
+    quantity: int = Field(..., ge=1, le=1_000_000)
+    unit_cost: float = Field(..., gt=0, le=1_000_000, allow_inf_nan=False)
+    expected_delivery_date: date
+    notes: Optional[str] = Field(None, max_length=500)
+
+class Task(BaseModel):
+    id: str
+    title: str
+    priority: str
+    # camelCase matches what the client (TasksModal) already sends and reads.
+    dueDate: str
+    status: str
+
+class CreateTaskRequest(BaseModel):
+    title: str = Field(..., min_length=1, max_length=200)
+    priority: str = Field('medium', pattern='^(high|medium|low)$')
+    dueDate: date
 
 # API endpoints
 @app.get("/")
@@ -340,14 +357,98 @@ def get_restock_orders():
 def get_backlog():
     """Get backlog items with purchase order status"""
     # Add has_purchase_order flag to each backlog item
+    # One pass over the POs instead of one scan per backlog item.
+    po_by_backlog = {po["backlog_item_id"]: po["id"] for po in purchase_orders}
     result = []
     for item in backlog_items:
         item_dict = dict(item)
-        # Check if this backlog item has a purchase order
-        has_po = any(po["backlog_item_id"] == item["id"] for po in purchase_orders)
-        item_dict["has_purchase_order"] = has_po
+        po_id = po_by_backlog.get(item["id"])
+        item_dict["has_purchase_order"] = po_id is not None
+        item_dict["purchase_order_id"] = po_id
         result.append(item_dict)
     return result
+
+# Purchase orders start from data/purchase_orders.json and new ones live in
+# memory only, like restock orders. Each backlog item can have at most one PO.
+purchase_order_numbers = itertools.count(len(purchase_orders) + 1)
+
+@app.post("/api/purchase-orders", response_model=PurchaseOrder, status_code=201)
+def create_purchase_order(request: CreatePurchaseOrderRequest):
+    """Create a purchase order for a backlog item"""
+    if not any(b["id"] == request.backlog_item_id for b in backlog_items):
+        raise HTTPException(status_code=404, detail="Backlog item not found")
+    if any(po["backlog_item_id"] == request.backlog_item_id for po in purchase_orders):
+        raise HTTPException(status_code=409, detail="Backlog item already has a purchase order")
+
+    po = {
+        'id': f"po-{next(purchase_order_numbers)}",
+        'backlog_item_id': request.backlog_item_id,
+        'supplier_name': request.supplier_name.strip(),
+        'quantity': request.quantity,
+        'unit_cost': request.unit_cost,
+        'expected_delivery_date': request.expected_delivery_date.isoformat(),
+        'status': 'Pending',
+        'created_date': datetime.now().isoformat(timespec='seconds'),
+        'notes': request.notes,
+    }
+    purchase_orders.append(po)
+    return po
+
+@app.get("/api/purchase-orders/{backlog_item_id}", response_model=PurchaseOrder)
+def get_purchase_order_by_backlog_item(backlog_item_id: str):
+    """Get the purchase order for a backlog item"""
+    for po in purchase_orders:
+        if po["backlog_item_id"] == backlog_item_id:
+            return po
+    raise HTTPException(status_code=404, detail="Purchase order not found")
+
+# Tasks created through the profile menu. In memory only; the client also
+# shows a few built-in mock tasks that never reach the server.
+tasks: list = []
+task_numbers = itertools.count(1)
+# Caps the in-memory list so a script can't grow server memory without limit.
+MAX_TASKS = 500
+
+def find_task(task_id: str) -> dict:
+    for task in tasks:
+        if task['id'] == task_id:
+            return task
+    raise HTTPException(status_code=404, detail="Task not found")
+
+@app.get("/api/tasks", response_model=List[Task])
+def get_tasks():
+    """List tasks, newest first"""
+    return list(reversed(tasks))
+
+@app.post("/api/tasks", response_model=Task, status_code=201)
+def create_task(request: CreateTaskRequest):
+    """Create a task"""
+    if len(tasks) >= MAX_TASKS:
+        raise HTTPException(status_code=400, detail="Task limit reached")
+    title = request.title.strip()
+    if not title:
+        raise HTTPException(status_code=400, detail="Title must not be blank")
+    task = {
+        'id': f"task-{next(task_numbers)}",
+        'title': title,
+        'priority': request.priority,
+        'dueDate': request.dueDate.isoformat(),
+        'status': 'pending',
+    }
+    tasks.append(task)
+    return task
+
+@app.delete("/api/tasks/{task_id}", status_code=204)
+def delete_task(task_id: str):
+    """Delete a task"""
+    tasks.remove(find_task(task_id))
+
+@app.patch("/api/tasks/{task_id}", response_model=Task)
+def toggle_task(task_id: str):
+    """Toggle a task between pending and completed"""
+    task = find_task(task_id)
+    task['status'] = 'completed' if task['status'] == 'pending' else 'pending'
+    return task
 
 @app.get("/api/dashboard/summary")
 def get_dashboard_summary(

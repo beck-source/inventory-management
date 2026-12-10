@@ -26,7 +26,7 @@
             {{ t('nav.restocking') }}
           </router-link>
           <router-link to="/reports" :class="{ active: $route.path === '/reports' }">
-            Reports
+            {{ t('nav.reports') }}
           </router-link>
         </nav>
         <LanguageSwitcher />
@@ -49,6 +49,7 @@
     <TasksModal
       :is-open="showTasks"
       :tasks="tasks"
+      :error="tasksError"
       @close="showTasks = false"
       @add-task="addTask"
       @delete-task="deleteTask"
@@ -83,6 +84,8 @@ export default {
     const showProfileDetails = ref(false)
     const showTasks = ref(false)
     const apiTasks = ref([])
+    // Translated error shown inside TasksModal; cleared at the start of every task action
+    const tasksError = ref('')
 
     // Merge mock tasks from currentUser with API tasks
     const tasks = computed(() => {
@@ -90,24 +93,29 @@ export default {
     })
 
     const loadTasks = async () => {
+      tasksError.value = ''
       try {
         apiTasks.value = await api.getTasks()
       } catch (err) {
+        tasksError.value = t('tasks.loadError')
         console.error('Failed to load tasks:', err)
       }
     }
 
     const addTask = async (taskData) => {
+      tasksError.value = ''
       try {
         const newTask = await api.createTask(taskData)
         // Add new task to the beginning of the array
         apiTasks.value.unshift(newTask)
       } catch (err) {
+        tasksError.value = t('tasks.addError')
         console.error('Failed to add task:', err)
       }
     }
 
     const deleteTask = async (taskId) => {
+      tasksError.value = ''
       try {
         // Check if it's a mock task (from currentUser)
         const isMockTask = currentUser.value.tasks.some(t => t.id === taskId)
@@ -124,11 +132,13 @@ export default {
           apiTasks.value = apiTasks.value.filter(t => t.id !== taskId)
         }
       } catch (err) {
+        tasksError.value = t('tasks.deleteError')
         console.error('Failed to delete task:', err)
       }
     }
 
     const toggleTask = async (taskId) => {
+      tasksError.value = ''
       try {
         // Check if it's a mock task (from currentUser)
         const mockTask = currentUser.value.tasks.find(t => t.id === taskId)
@@ -145,6 +155,7 @@ export default {
           }
         }
       } catch (err) {
+        tasksError.value = t('tasks.toggleError')
         console.error('Failed to toggle task:', err)
       }
     }
@@ -156,6 +167,7 @@ export default {
       showProfileDetails,
       showTasks,
       tasks,
+      tasksError,
       addTask,
       deleteTask,
       toggleTask
@@ -475,6 +487,22 @@ tbody tr:hover {
   padding: 3rem;
   color: #64748b;
   font-size: 0.938rem;
+}
+
+.retry-btn {
+  margin-left: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  background: white;
+  color: #991b1b;
+  border: 1px solid #991b1b;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.retry-btn:hover {
+  background: #fef2f2;
 }
 
 .error {
