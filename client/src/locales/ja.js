@@ -264,6 +264,42 @@ export default {
     low: '低'
   },
 
+  // Backlog
+  backlog: {
+    title: 'バックログ管理',
+    description: '在庫不足の追跡と解消',
+    loading: 'バックログを読み込み中...',
+    loadError: 'バックログの読み込みに失敗しました: {message}',
+    highPriority: '優先度：高',
+    mediumPriority: '優先度：中',
+    lowPriority: '優先度：低',
+    totalItems: 'バックログ品目の合計',
+    itemsTitle: 'バックログ品目',
+    empty: 'バックログ品目なし - すべての注文を履行できます！',
+    unitsShort: '{count}個不足'
+  },
+
+  // Purchase order modal
+  purchaseOrder: {
+    createTitle: '発注書の作成',
+    viewTitle: '発注書',
+    sku: 'SKU',
+    order: '注文',
+    shortage: '不足数（単位）',
+    poId: '発注書ID',
+    status: 'ステータス',
+    supplier: '仕入先',
+    quantity: '数量',
+    unitCost: '単価',
+    expectedDelivery: '納品予定日',
+    createdDate: '作成日',
+    notes: '備考',
+    total: '合計',
+    confirm: '発注書を作成',
+    notFound: '発注書が見つかりません',
+    createError: '発注書の作成に失敗しました'
+  },
+
   // Categories
   categories: {
     circuitBoards: '回路基板',
@@ -286,6 +322,42 @@ export default {
     sanFrancisco: 'サンフランシスコ',
     london: 'ロンドン',
     tokyo: '東京'
+  },
+
+  // Reports
+  reports: {
+    title: 'パフォーマンスレポート',
+    description: '四半期ごとの業績指標と月次トレンドを確認できます',
+    loading: 'レポートを読み込み中...',
+    loadError: 'レポートの読み込みに失敗しました',
+    noData: '選択したフィルターに該当するデータがありません',
+    quarterlyPerformance: '四半期業績',
+    monthlyRevenueTrend: '月次売上トレンド',
+    monthOverMonth: '前月比分析',
+    chartLabel: '月次売上の棒グラフ（{first}から{last}まで、全{count}か月）',
+    barLabel: '{month}: {revenue}',
+    monthFormat: '{year}年{month}',
+    notAvailable: '該当なし',
+    table: {
+      quarter: '四半期',
+      totalOrders: '総注文数',
+      totalRevenue: '総売上',
+      avgOrderValue: '平均注文額',
+      fulfillmentRate: '出荷達成率',
+      month: '月',
+      orders: '注文数',
+      revenue: '売上',
+      change: '増減額',
+      growthRate: '成長率'
+    },
+    stats: {
+      totalRevenue: '総売上',
+      totalRevenueYtd: '総売上（年初来）',
+      avgMonthlyRevenue: '月平均売上',
+      totalOrders: '総注文数',
+      totalOrdersYtd: '総注文数（年初来）',
+      bestQuarter: '最も好調だった四半期'
+    }
   },
 
   // Months
