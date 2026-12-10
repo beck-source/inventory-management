@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquitectura - Factory Inventory Management</title>
+<style>
+  :root { --bg:#f8fafc; --card:#fff; --text:#0f172a; --muted:#64748b; --line:#e2e8f0; --accent:#334155; --green:#16a34a; --blue:#2563eb; --yellow:#ca8a04; --red:#dc2626; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f172a; --card:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --line:#334155; --accent:#cbd5e1; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:1000px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:18px; margin:40px 0 12px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  p.sub { color:var(--muted); margin:0; }
+  .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; }
+  .card h3 { margin:0 0 6px; font-size:15px; }
+  .card p, .card li { color:var(--muted); font-size:14px; margin:4px 0; }
+  .card ul { padding-left:18px; margin:6px 0 0; }
+  code { background:var(--line); padding:1px 5px; border-radius:4px; font-size:13px; }
+  .tag { display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px; padding:1px 9px; margin:2px 4px 2px 0; color:var(--muted); }
+  /* Diagrama de capas */
+  .layers { display:flex; flex-direction:column; gap:10px; }
+  .layer { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:8px; padding:14px 16px; }
+  .layer.fe { border-left-color:var(--blue); } .layer.be { border-left-color:var(--green); } .layer.data { border-left-color:var(--yellow); }
+  .layer h3 { margin:0 0 8px; font-size:14px; text-transform:uppercase; letter-spacing:.04em; }
+  .boxes { display:flex; flex-wrap:wrap; gap:8px; }
+  .box { border:1px solid var(--line); border-radius:6px; padding:6px 10px; font-size:13px; background:var(--bg); }
+  .arrow { text-align:center; color:var(--muted); font-size:13px; }
+  /* Flujo */
+  ol.flow { list-style:none; counter-reset:s; padding:0; margin:0; display:grid; gap:10px; }
+  ol.flow li { counter-increment:s; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px 12px 52px; position:relative; }
+  ol.flow li::before { content:counter(s); position:absolute; left:14px; top:12px; width:26px; height:26px; border-radius:50%; background:var(--accent); color:var(--bg); display:grid; place-items:center; font-size:13px; font-weight:600; }
+  ol.flow b { display:block; }
+  ol.flow span { color:var(--muted); font-size:14px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; font-size:14px; }
+  th,td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  tr:last-child td { border-bottom:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Factory Inventory Management System</h1>
+  <p class="sub">Arquitectura, stack tecnológico y flujo de datos &middot; Aplicación demo full-stack sin base de datos</p>
+
+  <h2>Arquitectura del sistema</h2>
+  <div class="layers">
+    <div class="layer fe">
+      <h3>Frontend &middot; Vue 3 + Vite (puerto 3000)</h3>
+      <div class="boxes">
+        <span class="box">Vistas: Dashboard, Inventory, Orders, Demand, Spending, Reports</span>
+        <span class="box">Componentes: FilterBar, modales de detalle, ProfileMenu, LanguageSwitcher</span>
+        <span class="box">Composables: useFilters, useI18n, useAuth</span>
+        <span class="box"><code>api.js</code> (cliente axios)</span>
+      </div>
+    </div>
+    <div class="arrow">&darr; HTTP / JSON con filtros como query params &darr;</div>
+    <div class="layer be">
+      <h3>Backend &middot; FastAPI + Uvicorn (puerto 8001)</h3>
+      <div class="boxes">
+        <span class="box"><code>main.py</code>: endpoints <code>/api/*</code></span>
+        <span class="box">Modelos Pydantic (validación de respuestas)</span>
+        <span class="box">CORS habilitado</span>
+        <span class="box"><code>mock_data.py</code>: carga de datos al inicio</span>
+      </div>
+    </div>
+    <div class="arrow">&darr; lectura al arrancar, filtrado en memoria &darr;</div>
+    <div class="layer data">
+      <h3>Datos &middot; archivos JSON en <code>server/data/</code></h3>
+      <div class="boxes">
+        <span class="box">inventory</span><span class="box">orders</span><span class="box">demand_forecasts</span>
+        <span class="box">backlog_items</span><span class="box">spending</span><span class="box">transactions</span><span class="box">purchase_orders</span>
+      </div>
+    </div>
+  </div>
+
+  <h2>Stack tecnológico</h2>
+  <div class="grid">
+    <div class="card"><h3>Frontend</h3>
+      <span class="tag">Vue 3 (Composition API)</span><span class="tag">Vue Router 4</span><span class="tag">Vite 8</span><span class="tag">axios</span>
+      <p>Gráficos con SVG propio y layouts con CSS Grid. Internacionalización en inglés y japonés.</p></div>
+    <div class="card"><h3>Backend</h3>
+      <span class="tag">Python &ge; 3.11</span><span class="tag">FastAPI</span><span class="tag">Uvicorn</span><span class="tag">Pydantic 2</span>
+      <p>Gestión de dependencias y ejecución con <code>uv</code>.</p></div>
+    <div class="card"><h3>Datos</h3>
+      <span class="tag">JSON</span><span class="tag">En memoria</span>
+      <p>Sin base de datos. <code>generate_data.py</code> genera los datos de ejemplo.</p></div>
+    <div class="card"><h3>Pruebas</h3>
+      <span class="tag">pytest</span><span class="tag">FastAPI TestClient</span><span class="tag">httpx</span>
+      <p>Pruebas del backend en <code>tests/backend</code>.</p></div>
+  </div>
+
+  <h2>Flujo de datos</h2>
+  <ol class="flow">
+    <li><b>Filtros en la interfaz</b><span>El usuario elige periodo, almacén, categoría y estado en <code>FilterBar</code>. El estado es compartido (singleton) en <code>useFilters</code>.</span></li>
+    <li><b>Cliente API</b><span><code>api.js</code> convierte los filtros activos (ignora los valores "all") en query params y llama con axios a <code>http://localhost:8001/api</code>.</span></li>
+    <li><b>Endpoint FastAPI</b><span>El endpoint correspondiente (<code>/api/inventory</code>, <code>/api/orders</code>, <code>/api/dashboard/summary</code>...) recibe los parámetros.</span></li>
+    <li><b>Filtrado en memoria</b><span>Se filtran las listas cargadas desde los JSON por <code>mock_data.py</code> al iniciar el servidor.</span></li>
+    <li><b>Validación Pydantic</b><span>La respuesta se valida con <code>response_model</code> y se serializa a JSON.</span></li>
+    <li><b>Estado reactivo</b><span>La vista guarda los datos crudos en <code>ref</code> (<code>allOrders</code>, <code>inventoryItems</code>) y deriva métricas y gráficos con <code>computed</code>.</span></li>
+  </ol>
+
+  <h2>Endpoints de la API</h2>
+  <table>
+    <tr><th>Endpoint</th><th>Filtros</th></tr>
+    <tr><td><code>GET /api/inventory</code>, <code>/api/inventory/{id}</code></td><td>warehouse, category</td></tr>
+    <tr><td><code>GET /api/orders</code>, <code>/api/orders/{id}</code></td><td>warehouse, category, status, month</td></tr>
+    <tr><td><code>GET /api/dashboard/summary</code></td><td>Todos</td></tr>
+    <tr><td><code>GET /api/demand</code>, <code>/api/backlog</code></td><td>Ninguno</td></tr>
+    <tr><td><code>GET /api/spending/summary | monthly | categories | transactions</code></td><td>Ninguno</td></tr>
+    <tr><td><code>GET /api/reports/quarterly</code>, <code>/api/reports/monthly-trends</code></td><td>Ver <code>server/main.py</code></td></tr>
+  </table>
+
+  <h2>Estructura del repositorio</h2>
+  <table>
+    <tr><th>Ruta</th><th>Contenido</th></tr>
+    <tr><td><code>client/</code></td><td>Aplicación Vue (vistas, componentes, composables, locales, <code>api.js</code>)</td></tr>
+    <tr><td><code>server/</code></td><td>API FastAPI, carga de datos, generador de datos y JSON</td></tr>
+    <tr><td><code>tests/</code></td><td>Pruebas pytest del backend</td></tr>
+    <tr><td><code>scripts/</code></td><td><code>start.sh</code> y <code>stop.sh</code> para levantar y detener los servidores</td></tr>
+  </table>
+</main>
+</body>
+</html>

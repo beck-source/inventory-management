@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Componentes - Factory Inventory Management</title>
+<style>
+  :root { --bg:#f8fafc; --card:#fff; --text:#0f172a; --muted:#64748b; --line:#e2e8f0; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f172a; --card:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --line:#334155; } }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:18px; margin:40px 0 12px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  .sub { color:var(--muted); margin:0; }
+  .diagram { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); font-size:14px; }
+  th,td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  code { background:var(--line); padding:1px 5px; border-radius:4px; font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Factory Inventory Management System</h1>
+  <p class="sub">Diagramas de componentes &middot; 2026-12-10</p>
+
+  <h2>Diagrama 1: Componentes del workspace</h2>
+  <div class="diagram"><pre class="mermaid">
+flowchart LR
+  subgraph FE["Frontend (client, puerto 3000)"]
+    Main["main.js (router)"]
+    Views["Vistas (views)"]
+    Comps["Componentes (components)"]
+    Comp["Composables (useFilters, useI18n, useAuth)"]
+    ApiJs["api.js (axios)"]
+  end
+  subgraph BE["Backend (server, puerto 8001)"]
+    Main_py["main.py (FastAPI)"]
+    Models["Modelos Pydantic"]
+    Mock["mock_data.py"]
+  end
+  subgraph DATA["Datos (server/data)"]
+    Json[("Archivos JSON")]
+  end
+  subgraph TOOLS["Soporte"]
+    Gen["generate_data.py"]
+    Tests["tests/backend (pytest)"]
+  end
+  Main -->|import| Views
+  Views -->|import| Comps
+  Views -->|import| Comp
+  Views -->|import| ApiJs
+  ApiJs -->|"HTTP JSON /api/*"| Main_py
+  Main_py -->|import| Mock
+  Main_py -->|validación| Models
+  Mock -->|"lectura json.load"| Json
+  Gen -->|escritura| Json
+  Tests -->|"TestClient"| Main_py
+  </pre></div>
+
+  <h2>Diagrama 2: Dependencias entre módulos internos</h2>
+  <div class="diagram"><pre class="mermaid">
+flowchart TD
+  Main["main.js"] --> App["App.vue"]
+  Main --> Dash["Dashboard.vue"]
+  Main --> Inv["Inventory.vue"]
+  Main --> Ord["Orders.vue"]
+  Main --> Dem["Demand.vue"]
+  Main --> Spe["Spending.vue"]
+  Main --> Rep["Reports.vue"]
+  App --> Filter["FilterBar.vue"]
+  App --> Prof["ProfileMenu.vue"]
+  App --> Lang["LanguageSwitcher.vue"]
+  Dash --> PDM["ProductDetailModal.vue"]
+  Dash --> BDM["BacklogDetailModal.vue"]
+  Dash --> Api["api.js"]
+  Inv --> Api
+  Ord --> Api
+  Dem --> Api
+  Spe --> Api
+  Rep --> Api
+  Filter --> UF["useFilters.js"]
+  Dash --> UF
+  Dash --> UI["useI18n.js"]
+  UA["useAuth.js"] --> UI
+  UI --> Loc["locales (en, ja)"]
+  Server["main.py"] --> MD["mock_data.py"]
+  MD --> Js[("server/data/*.json")]
+  </pre></div>
+
+  <h2>Diagrama 3: Flujo de una petición (Dashboard)</h2>
+  <div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  actor U as Usuario
+  participant V as Dashboard.vue
+  participant F as useFilters
+  participant A as api.js
+  participant S as FastAPI main.py
+  participant M as mock_data (memoria)
+  U->>V: Cambia un filtro
+  V->>F: getCurrentFilters()
+  F-->>V: warehouse, category, status, month
+  V->>A: getDashboardSummary(filters), getOrders, getInventory, getBacklog
+  A->>S: GET /api/... con query params
+  S->>M: apply_filters y filter_by_month
+  M-->>S: listas filtradas
+  S-->>A: JSON validado con Pydantic
+  A-->>V: datos
+  V->>V: refs actualizados y computed recalculados
+  </pre></div>
+
+  <h2>Componentes</h2>
+  <table>
+    <tr><th>Nombre</th><th>Tipo</th><th>Ruta</th><th>Tecnología</th><th>Responsabilidad</th></tr>
+    <tr><td>Aplicación cliente</td><td>App web (SPA)</td><td><code>client/</code></td><td>Vue 3, Vue Router, Vite 8</td><td>Interfaz de usuario y enrutado de seis vistas</td></tr>
+    <tr><td>Vistas</td><td>Módulo</td><td><code>client/src/views/</code></td><td>Vue SFC</td><td>Dashboard, Inventory, Orders, Demand, Spending y Reports; <code>Backlog.vue</code> existe pero no está en el router</td></tr>
+    <tr><td>Componentes</td><td>Módulo</td><td><code>client/src/components/</code></td><td>Vue SFC</td><td>FilterBar, modales de detalle, menú de perfil y selector de idioma</td></tr>
+    <tr><td>Composables</td><td>Módulo</td><td><code>client/src/composables/</code></td><td>Vue Composition API</td><td>Filtros compartidos, i18n y usuario simulado</td></tr>
+    <tr><td>Cliente API</td><td>Módulo</td><td><code>client/src/api.js</code></td><td>axios</td><td>Llamadas HTTP a <code>http://localhost:8001/api</code></td></tr>
+    <tr><td>Locales</td><td>Módulo</td><td><code>client/src/locales/</code></td><td>JS</td><td>Traducciones en inglés y japonés</td></tr>
+    <tr><td>API backend</td><td>Servicio</td><td><code>server/main.py</code></td><td>FastAPI, Uvicorn, Pydantic</td><td>Endpoints <code>/api/*</code>, filtrado y validación</td></tr>
+    <tr><td>Carga de datos</td><td>Módulo</td><td><code>server/mock_data.py</code></td><td>Python</td><td>Lee los JSON al arrancar y los expone en memoria</td></tr>
+    <tr><td>Datos de ejemplo</td><td>Almacén de datos</td><td><code>server/data/*.json</code></td><td>JSON</td><td>Inventario, pedidos, demanda, backlog, gasto, transacciones y órdenes de compra</td></tr>
+    <tr><td>Generador de datos</td><td>Script</td><td><code>server/generate_data.py</code></td><td>Python</td><td>Genera los datos de ejemplo</td></tr>
+    <tr><td>Pruebas backend</td><td>Pruebas</td><td><code>tests/backend/</code></td><td>pytest, TestClient</td><td>Verifica los endpoints</td></tr>
+    <tr><td>Scripts de arranque</td><td>Script</td><td><code>scripts/</code></td><td>Shell</td><td>Inician y detienen los servidores</td></tr>
+  </table>
+  <p class="sub">No hay base de datos, colas ni APIs externas en el código.</p>
+</main>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: true, theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default' });
+</script>
+</body>
+</html>

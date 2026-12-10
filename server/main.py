@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
+from datetime import datetime, timedelta
 from pydantic import BaseModel
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
@@ -100,6 +101,7 @@ class BacklogItem(BaseModel):
     days_delayed: int
     priority: str
     has_purchase_order: Optional[bool] = False
+    purchase_order_id: Optional[str] = None
 
 class PurchaseOrder(BaseModel):
     id: str
@@ -119,6 +121,57 @@ class CreatePurchaseOrderRequest(BaseModel):
     unit_cost: float
     expected_delivery_date: str
     notes: Optional[str] = None
+
+# Restocking models
+class RestockRecommendation(BaseModel):
+    sku: str
+    name: str
+    category: str
+    trend: str
+    shortfall: int
+    quantity: int
+    unit_cost: float
+    line_total: float
+    lead_time_days: int
+
+class RestockRecommendations(BaseModel):
+    budget: float
+    items: List[RestockRecommendation]
+    total_cost: float
+    remaining_budget: float
+
+class RestockOrderItemRequest(BaseModel):
+    sku: str
+    quantity: int
+
+class PlaceRestockOrderRequest(BaseModel):
+    budget: float
+    items: List[RestockOrderItemRequest]
+
+class SubmittedOrder(BaseModel):
+    id: str
+    order_number: str
+    items: List[dict]
+    status: str
+    submitted_at: str
+    total_value: float
+    budget: float
+    lead_time_days: int
+    expected_delivery: str
+
+# Lead time (days) is not present in the data files, so it is derived per category
+LEAD_TIME_DAYS_BY_CATEGORY = {
+    'Sensors': 7,
+    'Circuit Boards': 10,
+    'Power Supplies': 10,
+    'Controllers': 14,
+    'Actuators': 21,
+}
+DEFAULT_LEAD_TIME_DAYS = 14
+
+# Restock orders live in their own in-memory list (not in `orders`) because `orders`
+# feeds the dashboard and reports, and these are supplier orders, not customer orders.
+submitted_orders: list = []
 
 # API endpoints
 @app.get("/")
@@ -174,8 +227,10 @@ def get_backlog():
     for item in backlog_items:
         item_dict = dict(item)
         # Check if this backlog item has a purchase order
-        has_po = any(po["backlog_item_id"] == item["id"] for po in purchase_orders)
-        item_dict["has_purchase_order"] = has_po
+        po = next((p for p in purchase_orders if p["backlog_item_id"] == item["id"]), None)
+        item_dict["has_purchase_order"] = po is not None
+        # The Dashboard picks "Create PO" vs "View PO" from this id, so it must survive a reload
+        item_dict["purchase_order_id"] = po["id"] if po else None
         result.append(item_dict)
     return result
 
@@ -227,82 +282,333 @@ def get_recent_transactions():
     """Get recent transactions"""
     return recent_transactions
 
-@app.get("/api/reports/quarterly")
-def get_quarterly_reports():
-    """Get quarterly performance reports"""
-    # Calculate quarterly statistics from orders
+class QuarterlyReport(BaseModel):
+    quarter: str
+    total_orders: int
+    total_revenue: float
+    delivered_orders: int
+    avg_order_value: float
+    fulfillment_rate: float
+
+class MonthlyTrend(BaseModel):
+    month: str
+    order_count: int
+    revenue: float
+    delivered_count: int
+
+def quarter_of(order_date: str) -> Optional[str]:
+    """Quarter label such as 'Q3-2025' for a YYYY-MM-DD... date, or None if it can't be parsed."""
+    try:
+        year, month = int(order_date[0:4]), int(order_date[5:7])
+    except (ValueError, TypeError):
+        return None
+    if not 1 <= month <= 12:
+        return None
+    return f"Q{(month - 1) // 3 + 1}-{year}"
+
+def filtered_orders(warehouse: Optional[str], category: Optional[str],
+                    status: Optional[str], month: Optional[str]) -> list:
+    """Orders after the same global filters the other pages use (warehouse, category, status, month)."""
+    return filter_by_month(apply_filters(orders, warehouse, category, status), month)
+
+@app.get("/api/reports/quarterly", response_model=List[QuarterlyReport])
+def get_quarterly_reports(
+    warehouse: Optional[str] = None,
+    category: Optional[str] = None,
+    status: Optional[str] = None,
+    month: Optional[str] = None
+):
+    """Get quarterly performance reports, honoring the global filters"""
     quarters = {}
 
-    for order in orders:
-        order_date = order.get('order_date', '')
-        # Determine quarter
-        if '2025-01' in order_date or '2025-02' in order_date or '2025-03' in order_date:
-            quarter = 'Q1-2025'
-        elif '2025-04' in order_date or '2025-05' in order_date or '2025-06' in order_date:
-            quarter = 'Q2-2025'
-        elif '2025-07' in order_date or '2025-08' in order_date or '2025-09' in order_date:
-            quarter = 'Q3-2025'
-        elif '2025-10' in order_date or '2025-11' in order_date or '2025-12' in order_date:
-            quarter = 'Q4-2025'
-        else:
+    for order in filtered_orders(warehouse, category, status, month):
+        quarter = quarter_of(order.get('order_date', ''))
+        if quarter is None:
             continue
 
-        if quarter not in quarters:
-            quarters[quarter] = {
-                'quarter': quarter,
-                'total_orders': 0,
-                'total_revenue': 0,
-                'delivered_orders': 0,
-                'avg_order_value': 0
-            }
-
-        quarters[quarter]['total_orders'] += 1
-        quarters[quarter]['total_revenue'] += order.get('total_value', 0)
+        data = quarters.setdefault(quarter, {
+            'quarter': quarter,
+            'total_orders': 0,
+            'total_revenue': 0.0,
+            'delivered_orders': 0,
+        })
+        data['total_orders'] += 1
+        data['total_revenue'] += order.get('total_value', 0)
         if order.get('status') == 'Delivered':
-            quarters[quarter]['delivered_orders'] += 1
+            data['delivered_orders'] += 1
 
-    # Calculate averages and fulfillment rate
     result = []
-    for q, data in quarters.items():
-        if data['total_orders'] > 0:
-            data['avg_order_value'] = round(data['total_revenue'] / data['total_orders'], 2)
-            data['fulfillment_rate'] = round((data['delivered_orders'] / data['total_orders']) * 100, 1)
+    for data in quarters.values():
+        # Every quarter here has at least one order, so the divisions are safe
+        data['avg_order_value'] = round(data['total_revenue'] / data['total_orders'], 2)
+        data['fulfillment_rate'] = round(data['delivered_orders'] / data['total_orders'] * 100, 1)
+        # Summing floats leaves noise such as 7551977.410000001
+        data['total_revenue'] = round(data['total_revenue'], 2)
         result.append(data)
 
-    # Sort by quarter
-    result.sort(key=lambda x: x['quarter'])
+    # 'Q1-2025' sorts by quarter first, so sort by year then quarter number instead
+    result.sort(key=lambda x: (x['quarter'].split('-')[1], x['quarter']))
     return result
 
-@app.get("/api/reports/monthly-trends")
-def get_monthly_trends():
-    """Get month-over-month trends"""
+@app.get("/api/reports/monthly-trends", response_model=List[MonthlyTrend])
+def get_monthly_trends(
+    warehouse: Optional[str] = None,
+    category: Optional[str] = None,
+    status: Optional[str] = None,
+    month: Optional[str] = None
+):
+    """Get month-over-month trends, honoring the global filters"""
     months = {}
 
-    for order in orders:
+    for order in filtered_orders(warehouse, category, status, month):
         order_date = order.get('order_date', '')
-        if not order_date:
+        if quarter_of(order_date) is None:
             continue
 
-        # Extract month (format: YYYY-MM-DD)
-        month = order_date[:7]  # Gets YYYY-MM
-
-        if month not in months:
-            months[month] = {
-                'month': month,
-                'order_count': 0,
-                'revenue': 0,
-                'delivered_count': 0
-            }
-
-        months[month]['order_count'] += 1
-        months[month]['revenue'] += order.get('total_value', 0)
+        key = order_date[:7]  # YYYY-MM
+        data = months.setdefault(key, {
+            'month': key,
+            'order_count': 0,
+            'revenue': 0.0,
+            'delivered_count': 0,
+        })
+        data['order_count'] += 1
+        data['revenue'] += order.get('total_value', 0)
         if order.get('status') == 'Delivered':
-            months[month]['delivered_count'] += 1
+            data['delivered_count'] += 1
 
-    # Convert to list and sort
     result = list(months.values())
+    for data in result:
+        data['revenue'] = round(data['revenue'], 2)
     result.sort(key=lambda x: x['month'])
     return result
+
+def lead_time_for(category: str) -> int:
+    return LEAD_TIME_DAYS_BY_CATEGORY.get(category, DEFAULT_LEAD_TIME_DAYS)
+
+def inventory_by_sku() -> dict:
+    """Aggregate inventory per SKU. The same SKU can exist in several warehouses, so
+    stock is summed; unit cost and category are taken from the first record."""
+    by_sku: dict = {}
+    for item in inventory_items:
+        entry = by_sku.setdefault(item['sku'], {
+            'sku': item['sku'],
+            'name': item['name'],
+            'category': item['category'],
+            'unit_cost': item['unit_cost'],
+            'reorder_point': 0,
+            'stock': 0,
+        })
+        entry['stock'] += item['quantity_on_hand']
+        entry['reorder_point'] += item['reorder_point']
+    return by_sku
+
+TREND_PRIORITY = {'increasing': 0, 'stable': 1, 'decreasing': 2}
+
+@app.get("/api/restocking/recommendations", response_model=RestockRecommendations)
+def get_restock_recommendations(budget: float = 0):
+    """Recommend items to restock from the demand forecast within a budget.
+
+    Urgency order: increasing trend first, then the largest shortfall (forecasted
+    demand minus stock on hand). Each item gets min(shortfall, what the remaining
+    budget can buy); items that cannot afford even one unit are skipped.
+    """
+    if budget < 0:
+        raise HTTPException(status_code=400, detail="Budget must be non-negative")
+
+    stock = inventory_by_sku()
+    candidates = []
+    for forecast in demand_forecasts:
+        inv = stock.get(forecast['item_sku'])
+        if not inv:
+            continue  # forecast without a matching inventory record has no cost to price
+        shortfall = max(0, forecast['forecasted_demand'] - inv['stock'])
+        if shortfall > 0:
+            candidates.append((forecast, inv, shortfall))
+
+    candidates.sort(key=lambda c: (TREND_PRIORITY.get(c[0]['trend'], 3), -c[2]))
+
+    remaining = budget
+    items = []
+    for forecast, inv, shortfall in candidates:
+        if inv['unit_cost'] <= 0:
+            continue
+        quantity = min(shortfall, int(remaining // inv['unit_cost']))
+        if quantity <= 0:
+            continue
+        line_total = round(quantity * inv['unit_cost'], 2)
+        remaining = round(remaining - line_total, 2)
+        items.append({
+            'sku': inv['sku'],
+            'name': inv['name'],
+            'category': inv['category'],
+            'trend': forecast['trend'],
+            'shortfall': shortfall,
+            'quantity': quantity,
+            'unit_cost': inv['unit_cost'],
+            'line_total': line_total,
+            'lead_time_days': lead_time_for(inv['category']),
+        })
+
+    total_cost = round(sum(i['line_total'] for i in items), 2)
+    return {
+        'budget': budget,
+        'items': items,
+        'total_cost': total_cost,
+        'remaining_budget': round(budget - total_cost, 2),
+    }
+
+@app.post("/api/restocking/orders", response_model=SubmittedOrder, status_code=201)
+def place_restock_order(request: PlaceRestockOrderRequest):
+    """Submit a restocking order. Prices come from inventory, never from the client."""
+    if request.budget < 0:
+        raise HTTPException(status_code=400, detail="Budget must be non-negative")
+    if not request.items:
+        raise HTTPException(status_code=400, detail="Order must contain at least one item")
+
+    stock = inventory_by_sku()
+    order_items = []
+    lead_times = []
+    for line in request.items:
+        if line.quantity <= 0:
+            raise HTTPException(status_code=400, detail=f"Quantity for {line.sku} must be positive")
+        inv = stock.get(line.sku)
+        if not inv:
+            raise HTTPException(status_code=404, detail=f"SKU {line.sku} not found")
+        order_items.append({
+            'sku': inv['sku'],
+            'name': inv['name'],
+            'quantity': line.quantity,
+            'unit_price': inv['unit_cost'],
+        })
+        lead_times.append(lead_time_for(inv['category']))
+
+    total_value = round(sum(i['quantity'] * i['unit_price'] for i in order_items), 2)
+    if total_value > request.budget:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Order total {total_value} exceeds budget {request.budget}"
+        )
+
+    # The order arrives when its slowest item does
+    lead_time_days = max(lead_times)
+    now = datetime.now()
+    number = len(submitted_orders) + 1
+    order = {
+        'id': str(number),
+        'order_number': f"RST-{number:04d}",
+        'items': order_items,
+        'status': 'Submitted',
+        'submitted_at': now.strftime('%Y-%m-%d'),
+        'total_value': total_value,
+        'budget': request.budget,
+        'lead_time_days': lead_time_days,
+        'expected_delivery': (now + timedelta(days=lead_time_days)).strftime('%Y-%m-%d'),
+    }
+    submitted_orders.append(order)
+    return order
+
+@app.get("/api/restocking/orders", response_model=List[SubmittedOrder])
+def get_submitted_orders():
+    """List submitted restocking orders, most recent first."""
+    return list(reversed(submitted_orders))
+
+# Tasks (in-memory, used by the Tasks modal)
+class Task(BaseModel):
+    id: int
+    title: str
+    priority: str
+    dueDate: str
+    status: str
+
+class CreateTaskRequest(BaseModel):
+    title: str
+    priority: str = "medium"
+    dueDate: str
+
+# The frontend merges these with per-user mock tasks and tells them apart by id
+# (mock tasks use small integers), so API ids start high to never collide with them.
+TASK_ID_START = 1000
+tasks: list = []
+
+@app.get("/api/tasks", response_model=List[Task])
+def get_tasks():
+    """List tasks, most recent first."""
+    return list(reversed(tasks))
+
+@app.post("/api/tasks", response_model=Task, status_code=201)
+def create_task(request: CreateTaskRequest):
+    title = request.title.strip()
+    if not title:
+        raise HTTPException(status_code=400, detail="Title must not be empty")
+    if request.priority not in ("high", "medium", "low"):
+        raise HTTPException(status_code=400, detail="Priority must be high, medium or low")
+    task = {
+        "id": TASK_ID_START + len(tasks),
+        "title": title,
+        "priority": request.priority,
+        "dueDate": request.dueDate,
+        "status": "pending",
+    }
+    tasks.append(task)
+    return task
+
+def find_task(task_id: int) -> dict:
+    task = next((t for t in tasks if t["id"] == task_id), None)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return task
+
+@app.patch("/api/tasks/{task_id}", response_model=Task)
+def toggle_task(task_id: int):
+    """Toggle a task between pending and completed."""
+    task = find_task(task_id)
+    task["status"] = "completed" if task["status"] == "pending" else "pending"
+    return task
+
+@app.delete("/api/tasks/{task_id}")
+def delete_task(task_id: int):
+    task = find_task(task_id)
+    tasks.remove(task)
+    return {"deleted": task_id}
+
+# Purchase orders for backlog items (in-memory, seeded from purchase_orders.json)
+@app.get("/api/purchase-orders", response_model=List[PurchaseOrder])
+def get_purchase_orders():
+    return purchase_orders
+
+@app.get("/api/purchase-orders/{backlog_item_id}", response_model=PurchaseOrder)
+def get_purchase_order_for_backlog_item(backlog_item_id: str):
+    """Get the purchase order raised for a backlog item."""
+    po = next((p for p in purchase_orders if p["backlog_item_id"] == backlog_item_id), None)
+    if not po:
+        raise HTTPException(status_code=404, detail=f"No purchase order found for backlog item {backlog_item_id}")
+    return po
+
+@app.post("/api/purchase-orders", response_model=PurchaseOrder, status_code=201)
+def create_purchase_order(request: CreatePurchaseOrderRequest):
+    if not any(str(item["id"]) == request.backlog_item_id for item in backlog_items):
+        raise HTTPException(status_code=404, detail=f"Backlog item {request.backlog_item_id} not found")
+    if request.quantity <= 0:
+        raise HTTPException(status_code=400, detail="Quantity must be positive")
+    if request.unit_cost < 0:
+        raise HTTPException(status_code=400, detail="Unit cost must be non-negative")
+    # get_backlog() flags items with a PO, so a second PO would be ambiguous
+    if any(po["backlog_item_id"] == request.backlog_item_id for po in purchase_orders):
+        raise HTTPException(status_code=409, detail="Backlog item already has a purchase order")
+    po = {
+        "id": f"PO-{len(purchase_orders) + 1:04d}",
+        "backlog_item_id": request.backlog_item_id,
+        "supplier_name": request.supplier_name,
+        "quantity": request.quantity,
+        "unit_cost": request.unit_cost,
+        "expected_delivery_date": request.expected_delivery_date,
+        "status": "Pending",
+        "created_date": datetime.now().strftime('%Y-%m-%d'),
+        "notes": request.notes,
+    }
+    purchase_orders.append(po)
+    return po
 
 if __name__ == "__main__":
     import uvicorn
