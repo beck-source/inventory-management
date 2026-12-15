@@ -75,6 +75,50 @@
         </div>
       </div>
     </div>
+
+    <!-- Separate from the main loading/error block so a failure here does not hide the table above -->
+    <div class="card submitted-card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">{{ t('orders.submitted.title') }} ({{ submittedOrders.length }})</h3>
+          <p class="card-subtitle">{{ t('orders.submitted.description') }}</p>
+        </div>
+      </div>
+      <div v-if="submittedLoading" class="loading">{{ t('common.loading') }}</div>
+      <div v-else-if="submittedError" class="error">{{ submittedError }}</div>
+      <div v-else-if="submittedOrders.length === 0" class="submitted-empty">{{ t('orders.submitted.empty') }}</div>
+      <div v-else class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ t('orders.submitted.orderNumber') }}</th>
+              <th>{{ t('orders.submitted.items') }}</th>
+              <th>{{ t('orders.submitted.total') }}</th>
+              <th>{{ t('orders.submitted.orderDate') }}</th>
+              <th>{{ t('orders.submitted.expectedDelivery') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="order in submittedOrders" :key="order.id">
+              <td><strong>{{ order.order_number }}</strong></td>
+              <td>
+                <div v-for="item in order.items" :key="item.sku" class="submitted-item">
+                  {{ translateProductName(item.name) }} x {{ item.quantity }}
+                </div>
+              </td>
+              <td><strong>{{ currencySymbol }}{{ order.total_value.toLocaleString() }}</strong></td>
+              <td>{{ formatDate(order.order_date) }}</td>
+              <td>
+                {{ formatDate(order.expected_delivery) }}
+                <div class="submitted-lead-time">
+                  {{ t('orders.submitted.leadTime') }}: {{ t('orders.submitted.leadTimeDays', { days: order.lead_time_days }) }}
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -95,6 +139,9 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    const submittedOrders = ref([])
+    const submittedLoading = ref(true)
+    const submittedError = ref(null)
 
     // Use shared filters
     const {
@@ -153,9 +200,29 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    // Restocking orders are not affected by the shared filters, so this is
+    // intentionally not wired into the filter watcher above.
+    const loadSubmittedOrders = async () => {
+      try {
+        submittedLoading.value = true
+        submittedError.value = null
+        submittedOrders.value = await api.getRestockOrders()
+      } catch (err) {
+        submittedError.value = 'Failed to load submitted orders: ' + err.message
+      } finally {
+        submittedLoading.value = false
+      }
+    }
+
+    onMounted(() => {
+      loadOrders()
+      loadSubmittedOrders()
+    })
 
     return {
+      submittedOrders,
+      submittedLoading,
+      submittedError,
       t,
       loading,
       error,
@@ -273,6 +340,27 @@ export default {
 }
 
 .item-meta {
+  font-size: 0.813rem;
+  color: #64748b;
+}
+
+/* Submitted orders card */
+.submitted-card {
+  margin-top: 1.5rem;
+}
+
+.card-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.813rem;
+  color: #64748b;
+}
+
+.submitted-empty {
+  padding: 1.5rem;
+  color: #64748b;
+}
+
+.submitted-lead-time {
   font-size: 0.813rem;
   color: #64748b;
 }

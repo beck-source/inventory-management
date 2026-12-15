@@ -1,7 +1,8 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
-from pydantic import BaseModel
+from datetime import datetime, timedelta
+from pydantic import BaseModel, Field
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -89,6 +90,8 @@ class DemandForecast(BaseModel):
     forecasted_demand: int
     trend: str
     period: str
+    # None when no price is known; such SKUs are excluded from restock recommendations.
+    unit_cost: Optional[float] = None
 
 class BacklogItem(BaseModel):
     id: str
@@ -119,6 +122,41 @@ class CreatePurchaseOrderRequest(BaseModel):
     unit_cost: float
     expected_delivery_date: str
     notes: Optional[str] = None
+
+class RestockRecommendation(BaseModel):
+    sku: str
+    item_name: str
+    current_demand: int
+    forecasted_demand: int
+    stock_on_hand: int
+    forecast_gap: int
+    unit_cost: float
+    quantity: int
+    line_cost: float
+
+class RestockRecommendationResponse(BaseModel):
+    budget: float
+    spent: float
+    remaining: float
+    full_need_cost: float
+    items: List[RestockRecommendation]
+
+class RestockOrderLine(BaseModel):
+    sku: str
+    quantity: int = Field(gt=0)
+
+class RestockOrderRequest(BaseModel):
+    items: List[RestockOrderLine] = Field(min_length=1)
+
+class RestockOrder(BaseModel):
+    id: str
+    order_number: str
+    items: List[dict]
+    total_value: float
+    status: str
+    order_date: str
+    lead_time_days: int
+    expected_delivery: str
 
 # API endpoints
 @app.get("/")
@@ -303,6 +341,134 @@ def get_monthly_trends():
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
     return result
+
+# Restocking: in-memory store for orders placed from the Restocking tab.
+# Resets whenever the backend restarts, consistent with the rest of the demo data.
+restock_orders: List[dict] = []
+
+# Fixed per-supplier lead time. A real system would take this from each supplier record.
+LEAD_TIME_DAYS = 14
+
+def _sku_lookups():
+    """Return (unit cost, item name) per SKU.
+
+    Inventory is the primary source. Forecast records also carry a unit_cost, which covers
+    SKUs that have a forecast but no inventory row. Inventory wins when both exist.
+    """
+    cost_by_sku: dict = {}
+    name_by_sku: dict = {}
+    for item in inventory_items:
+        cost_by_sku.setdefault(item["sku"], item["unit_cost"])
+        name_by_sku.setdefault(item["sku"], item["name"])
+    for forecast in demand_forecasts:
+        sku = forecast["item_sku"]
+        if forecast.get("unit_cost") is not None:
+            cost_by_sku.setdefault(sku, forecast["unit_cost"])
+        name_by_sku.setdefault(sku, forecast["item_name"])
+    return cost_by_sku, name_by_sku
+
+@app.get("/api/restock/recommendations", response_model=RestockRecommendationResponse)
+def get_restock_recommendations(budget: float = Query(ge=0)):
+    """Recommend SKUs to restock within a budget, largest forecast gap (by cost) first."""
+    cost_by_sku, _ = _sku_lookups()
+
+    # Stock on hand is summed across warehouses because forecasts are per SKU, not per warehouse.
+    stock_by_sku: dict = {}
+    for item in inventory_items:
+        stock_by_sku[item["sku"]] = stock_by_sku.get(item["sku"], 0) + item["quantity_on_hand"]
+
+    candidates = []
+    for forecast in demand_forecasts:
+        sku = forecast["item_sku"]
+        # Without a price the gap cannot be costed, so the SKU cannot be ranked or budgeted.
+        if sku not in cost_by_sku:
+            continue
+        # A forecast SKU with no inventory row counts as zero stock, so its full forecast is the gap.
+        on_hand = stock_by_sku.get(sku, 0)
+        gap = max(0, forecast["forecasted_demand"] - on_hand)
+        if gap == 0:
+            continue
+        candidates.append({
+            "sku": sku,
+            "item_name": forecast["item_name"],
+            "current_demand": forecast["current_demand"],
+            "forecasted_demand": forecast["forecasted_demand"],
+            "stock_on_hand": on_hand,
+            "forecast_gap": gap,
+            "unit_cost": cost_by_sku[sku],
+        })
+
+    # Rank by the cost of the whole gap, so the most valuable shortfalls are funded first.
+    candidates.sort(key=lambda c: c["forecast_gap"] * c["unit_cost"], reverse=True)
+    full_need_cost = round(sum(c["forecast_gap"] * c["unit_cost"] for c in candidates), 2)
+
+    # Greedy fill. When an item's full gap does not fit, we buy as many units as the
+    # remaining budget allows (partial fill) and keep going, because a cheaper item
+    # further down the list may still fit in what is left.
+    remaining = budget
+    selected = []
+    for c in candidates:
+        if remaining <= 0:
+            break
+        full_cost = c["forecast_gap"] * c["unit_cost"]
+        if full_cost <= remaining:
+            quantity = c["forecast_gap"]
+        else:
+            quantity = int(remaining // c["unit_cost"])
+        if quantity <= 0:
+            continue
+        line_cost = round(quantity * c["unit_cost"], 2)
+        remaining = round(remaining - line_cost, 2)
+        selected.append({**c, "quantity": quantity, "line_cost": line_cost})
+
+    spent = round(sum(i["line_cost"] for i in selected), 2)
+    return {
+        "budget": budget,
+        "spent": spent,
+        "remaining": round(budget - spent, 2),
+        "full_need_cost": full_need_cost,
+        "items": selected,
+    }
+
+@app.post("/api/restock/orders", response_model=RestockOrder, status_code=201)
+def create_restock_order(request: RestockOrderRequest):
+    """Place a restocking order. Unit costs and totals are computed server-side, never taken from the client."""
+    cost_by_sku, name_by_sku = _sku_lookups()
+
+    lines = []
+    total = 0.0
+    for line in request.items:
+        if line.sku not in cost_by_sku:
+            raise HTTPException(status_code=400, detail=f"Unknown SKU: {line.sku}")
+        unit_cost = cost_by_sku[line.sku]
+        line_total = round(unit_cost * line.quantity, 2)
+        total += line_total
+        lines.append({
+            "sku": line.sku,
+            "name": name_by_sku[line.sku],
+            "quantity": line.quantity,
+            "unit_cost": unit_cost,
+            "line_total": line_total,
+        })
+
+    created = datetime.now().replace(microsecond=0)
+    order = {
+        "id": str(len(restock_orders) + 1),
+        "order_number": f"RST-{created.year}-{len(restock_orders) + 1:04d}",
+        "items": lines,
+        "total_value": round(total, 2),
+        "status": "Submitted",
+        "order_date": created.isoformat(),
+        "lead_time_days": LEAD_TIME_DAYS,
+        "expected_delivery": (created + timedelta(days=LEAD_TIME_DAYS)).isoformat(),
+    }
+    restock_orders.append(order)
+    return order
+
+@app.get("/api/restock/orders", response_model=List[RestockOrder])
+def get_restock_orders():
+    """Get restocking orders submitted during this backend session."""
+    return restock_orders
 
 if __name__ == "__main__":
     import uvicorn
