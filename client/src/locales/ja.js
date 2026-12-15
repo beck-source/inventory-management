@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -126,6 +127,45 @@ export default {
       status: 'ステータス',
       expectedDelivery: '予定配達日',
       actualDelivery: '実際の配達日'
+    },
+    submitted: {
+      title: '提出済みの注文',
+      description: 'このセッション中に補充タブから発注された補充注文',
+      empty: '提出済みの補充注文はまだありません',
+      leadTime: 'リードタイム',
+      leadTimeDays: '{days}日',
+      expectedDelivery: '予定配達日',
+      orderNumber: '注文番号',
+      items: '品目',
+      total: '合計',
+      orderDate: '注文日'
+    }
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充',
+    description: '予算を設定して、優先的に補充すべき需要予測品目を確認します',
+    budgetLabel: '利用可能な予算',
+    budgetHint: 'スライダーをドラッグして補充に使える金額を設定します',
+    fullNeed: '補充必要額の合計',
+    spent: '割当済み',
+    remaining: '残額',
+    recommendationsTitle: '推奨品目',
+    noRecommendations: 'この予算に収まる品目がありません。予算を増やすと推奨が表示されます。',
+    noPricedItems: '単価が判明している補充対象品目がありません。',
+    placeOrder: '発注する',
+    placing: '発注中...',
+    orderPlaced: '注文 {orderNumber} を提出しました。{days}日後に配達予定です。',
+    orderFailed: '注文を提出できませんでした。もう一度お試しください。',
+    table: {
+      sku: 'SKU',
+      item: '品目',
+      forecastGap: '予測不足量',
+      unitCost: '単価',
+      quantity: '数量',
+      lineCost: '小計',
+      cumulative: '累計'
     }
   },
 

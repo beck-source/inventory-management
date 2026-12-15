@@ -102,5 +102,21 @@ export const api = {
   async getPurchaseOrderByBacklogItem(backlogItemId) {
     const response = await axios.get(`${API_BASE_URL}/purchase-orders/${backlogItemId}`)
     return response.data
+  },
+
+  async getRestockRecommendations(budget) {
+    const response = await axios.get(`${API_BASE_URL}/restock/recommendations`, { params: { budget } })
+    return response.data
+  },
+
+  // payload: { items: [{ sku, quantity }] }. Prices are computed by the server, not sent from here.
+  async placeRestockOrder(payload) {
+    const response = await axios.post(`${API_BASE_URL}/restock/orders`, payload)
+    return response.data
+  },
+
+  async getRestockOrders() {
+    const response = await axios.get(`${API_BASE_URL}/restock/orders`)
+    return response.data
   }
 }
