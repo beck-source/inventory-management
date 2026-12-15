@@ -2,6 +2,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 from pydantic import BaseModel
+from datetime import date, timedelta
+from uuid import uuid4
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -120,6 +122,50 @@ class CreatePurchaseOrderRequest(BaseModel):
     expected_delivery_date: str
     notes: Optional[str] = None
 
+class RestockOrderLineRequest(BaseModel):
+    sku: str
+    quantity: int
+
+class CreateRestockOrderRequest(BaseModel):
+    budget: float
+    items: List[RestockOrderLineRequest]
+
+class RestockOrderLine(BaseModel):
+    sku: str
+    name: str
+    quantity: int
+    unit_cost: float
+    total_cost: float
+
+class RestockOrder(BaseModel):
+    id: str
+    order_number: str
+    status: str
+    order_date: str
+    expected_delivery: str
+    lead_time_days: int
+    total_value: float
+    items: List[RestockOrderLine]
+
+class Task(BaseModel):
+    id: str
+    title: str
+    priority: str
+    dueDate: str  # camelCase matches the client's task shape
+    status: str
+
+class CreateTaskRequest(BaseModel):
+    title: str
+    priority: str = "medium"
+    dueDate: str
+
+# In-memory tasks created via the UI; reset on backend restart
+tasks_store: List[dict] = []
+
+# The restocking demo has no supplier catalog, so submitted orders use one documented default lead time.
+RESTOCK_LEAD_TIME_DAYS = 14
+submitted_restock_orders: List[dict] = []
+
 # API endpoints
 @app.get("/")
 def root():
@@ -178,6 +224,115 @@ def get_backlog():
         item_dict["has_purchase_order"] = has_po
         result.append(item_dict)
     return result
+
+@app.get("/api/restocking/recommendations")
+def get_restocking_recommendations():
+    """Recommend only forecast increases with a known inventory cost."""
+    inventory_by_sku = {item["sku"]: item for item in inventory_items}
+    recommendations = []
+
+    for forecast in demand_forecasts:
+        inventory = inventory_by_sku.get(forecast["item_sku"])
+        quantity = forecast["forecasted_demand"] - forecast["current_demand"]
+        # Forecasts without a catalog match have no reliable purchase cost and are omitted.
+        if not inventory or quantity <= 0:
+            continue
+
+        recommendations.append({
+            "sku": inventory["sku"],
+            "name": inventory["name"],
+            "warehouse": inventory["warehouse"],
+            "current_demand": forecast["current_demand"],
+            "forecasted_demand": forecast["forecasted_demand"],
+            "quantity": quantity,
+            "unit_cost": inventory["unit_cost"],
+            "estimated_cost": round(quantity * inventory["unit_cost"], 2),
+        })
+
+    return recommendations
+
+@app.get("/api/restocking/orders", response_model=List[RestockOrder])
+def get_restock_orders():
+    """List restocking orders submitted during this backend process."""
+    return submitted_restock_orders
+
+@app.post("/api/restocking/orders", response_model=RestockOrder, status_code=201)
+def create_restock_order(request: CreateRestockOrderRequest):
+    """Submit recommended forecast increases, enforcing the chosen budget."""
+    if not request.items:
+        raise HTTPException(status_code=400, detail="Select at least one recommended item")
+    if request.budget <= 0:
+        raise HTTPException(status_code=400, detail="Budget must be greater than zero")
+
+    inventory_by_sku = {item["sku"]: item for item in inventory_items}
+    forecasts_by_sku = {item["item_sku"]: item for item in demand_forecasts}
+    order_lines = []
+    seen_skus = set()
+
+    for requested_item in request.items:
+        sku = requested_item.sku
+        forecast = forecasts_by_sku.get(sku)
+        inventory = inventory_by_sku.get(sku)
+        if sku in seen_skus or not forecast or not inventory:
+            raise HTTPException(status_code=400, detail=f"SKU {sku} is not an eligible recommendation")
+        seen_skus.add(sku)
+
+        recommended_quantity = forecast["forecasted_demand"] - forecast["current_demand"]
+        if requested_item.quantity <= 0 or requested_item.quantity > recommended_quantity:
+            raise HTTPException(status_code=400, detail=f"Quantity for {sku} exceeds its recommended amount")
+
+        unit_cost = inventory["unit_cost"]
+        order_lines.append({
+            "sku": sku,
+            "name": inventory["name"],
+            "quantity": requested_item.quantity,
+            "unit_cost": unit_cost,
+            "total_cost": round(requested_item.quantity * unit_cost, 2),
+        })
+
+    total_value = round(sum(item["total_cost"] for item in order_lines), 2)
+    if total_value > request.budget:
+        raise HTTPException(status_code=400, detail="Order total exceeds the available budget")
+
+    order_date = date.today()
+    order = {
+        "id": str(uuid4()),
+        "order_number": f"RST-{order_date:%Y%m%d}-{len(submitted_restock_orders) + 1:04d}",
+        "status": "Submitted",
+        "order_date": order_date.isoformat(),
+        "expected_delivery": (order_date + timedelta(days=RESTOCK_LEAD_TIME_DAYS)).isoformat(),
+        "lead_time_days": RESTOCK_LEAD_TIME_DAYS,
+        "total_value": total_value,
+        "items": order_lines,
+    }
+    submitted_restock_orders.insert(0, order)
+    return order
+
+@app.get("/api/tasks", response_model=List[Task])
+def get_tasks():
+    return tasks_store
+
+@app.post("/api/tasks", response_model=Task, status_code=201)
+def create_task(request: CreateTaskRequest):
+    task = {"id": f"task-{uuid4().hex[:8]}", "status": "pending", **request.model_dump()}
+    tasks_store.insert(0, task)
+    return task
+
+@app.delete("/api/tasks/{task_id}")
+def delete_task(task_id: str):
+    for i, t in enumerate(tasks_store):
+        if t["id"] == task_id:
+            tasks_store.pop(i)
+            return {"id": task_id}
+    raise HTTPException(status_code=404, detail="Task not found")
+
+@app.patch("/api/tasks/{task_id}", response_model=Task)
+def toggle_task(task_id: str):
+    for t in tasks_store:
+        if t["id"] == task_id:
+            t["status"] = "completed" if t["status"] == "pending" else "pending"
+            return t
+    raise HTTPException(status_code=404, detail="Task not found")
 
 @app.get("/api/dashboard/summary")
 def get_dashboard_summary(

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Architecture, technology stack, and request flow for the Factory Inventory Management demo.">
+  <title>System Architecture | Factory Inventory Management</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #627087;
+      --line: #e2e8f0;
+      --paper: #fff;
+      --canvas: #f5f7fb;
+      --blue: #3568d4;
+      --blue-pale: #edf3ff;
+      --teal: #138575;
+      --teal-pale: #eaf8f5;
+      --gold: #a56a13;
+      --gold-pale: #fff6e8;
+      --shadow: 0 12px 32px rgb(23 32 51 / 5%);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 15px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .shell { width: min(1120px, calc(100% - 40px)); margin: 56px auto; }
+    header { margin: 0 0 30px; }
+    .kicker { color: var(--blue); font-size: .73rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 8px 0 10px; font-size: clamp(2.15rem, 5vw, 3.25rem); line-height: 1.08; letter-spacing: -.045em; }
+    .intro { max-width: 720px; color: var(--muted); font-size: 1.05rem; }
+    section { margin: 20px 0; padding: 26px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow); }
+    h2 { margin: 0 0 18px; font-size: 1.25rem; letter-spacing: -.02em; }
+    h3 { margin: 0 0 7px; font-size: 1rem; }
+    p { margin: 0; color: var(--muted); }
+    .architecture { display: grid; grid-template-columns: 1fr 30px 1fr 30px 1fr; align-items: stretch; gap: 12px; }
+    .layer { min-width: 0; padding: 19px; border: 1px solid var(--line); border-top: 3px solid var(--blue); border-radius: 12px; background: #fff; }
+    .layer.backend { border-top-color: var(--teal); }
+    .layer.data { border-top-color: var(--gold); }
+    .badge { display: inline-flex; margin-bottom: 12px; padding: 3px 9px; border-radius: 999px; background: var(--blue-pale); color: var(--blue); font-size: .7rem; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+    .backend .badge { background: var(--teal-pale); color: var(--teal); }
+    .data .badge { background: var(--gold-pale); color: var(--gold); }
+    ul { margin: 11px 0 0; padding-left: 18px; color: var(--muted); }
+    li { margin: 4px 0; }
+    .arrow { align-self: center; color: #9aa8bb; font-size: 1.55rem; font-weight: 700; text-align: center; }
+    .endpoint { display: inline-block; margin-top: 14px; padding: 4px 9px; border-radius: 6px; background: #f1f5f9; color: #39465b; font: .78rem ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .callout { margin-top: 16px; padding: 12px 15px; border-left: 3px solid #aebbd0; background: #f7f9fc; color: var(--muted); font-size: .91rem; }
+    .grid-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+    .card { padding: 17px; border: 1px solid var(--line); border-radius: 11px; background: #fcfdff; }
+    .card ul { font-size: .93rem; }
+    .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px; counter-reset: flow; }
+    .step { padding: 15px; border: 1px solid var(--line); border-radius: 11px; background: #fff; counter-increment: flow; }
+    .step::before { content: "0" counter(flow); display: block; margin-bottom: 9px; color: var(--blue); font-size: .74rem; font-weight: 800; letter-spacing: .08em; }
+    .step strong { display: block; margin-bottom: 4px; }
+    .step span { color: var(--muted); font-size: .88rem; }
+    .endpoint-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+    code { color: #39465b; font: .82rem ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .links { display: flex; flex-wrap: wrap; gap: 9px; }
+    .links a { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--blue); font-size: .9rem; text-decoration: none; }
+    .links a:hover { border-color: #b6c8f2; background: var(--blue-pale); }
+    footer { padding: 10px 2px; color: var(--muted); font-size: .84rem; }
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 24px, 620px); margin: 28px auto; }
+      section { padding: 19px; }
+      .architecture { grid-template-columns: 1fr; }
+      .arrow { transform: rotate(90deg); }
+      .grid-three, .endpoint-grid, .flow { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #fff; }
+      .shell { width: 100%; margin: 0; }
+      section { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="kicker">Project guide · Architecture</div>
+      <h1>Factory Inventory Management</h1>
+      <p class="intro">A small full-stack demo: a Vue application calls a FastAPI service, which loads sample business data from local JSON files into memory.</p>
+    </header>
+
+    <section aria-labelledby="architecture-title">
+      <h2 id="architecture-title">System architecture</h2>
+      <div class="architecture">
+        <article class="layer">
+          <span class="badge">Browser · client</span>
+          <h3>Vue 3 + Vite</h3>
+          <p>Dashboard and operational screens with shared filtering and reactive presentation.</p>
+          <ul>
+            <li>Vue Router views</li>
+            <li>Components and composables</li>
+            <li>Axios API client</li>
+          </ul>
+          <span class="endpoint">localhost:3000</span>
+        </article>
+        <div class="arrow" aria-hidden="true">→</div>
+        <article class="layer backend">
+          <span class="badge">HTTP · service</span>
+          <h3>Python + FastAPI</h3>
+          <p>Exposes API routes, applies supported filters, and validates typed responses.</p>
+          <ul>
+            <li>Inventory and order routes</li>
+            <li>Dashboard, reports, and spending</li>
+            <li>Demand, backlog, and task workflows</li>
+          </ul>
+          <span class="endpoint">localhost:8001</span>
+        </article>
+        <div class="arrow" aria-hidden="true">→</div>
+        <article class="layer data">
+          <span class="badge">Local · data</span>
+          <h3>JSON → Python memory</h3>
+          <p>Sample records are loaded by the backend on startup and served from process memory.</p>
+          <ul>
+            <li>Inventory, orders, forecasts</li>
+            <li>Backlog, spending, transactions</li>
+            <li>Purchase orders</li>
+          </ul>
+          <span class="endpoint">server/data/*.json</span>
+        </article>
+      </div>
+      <p class="callout">This demo has no database. Some task and purchase-order operations mutate in-memory collections; those changes are not durable and are lost when the backend restarts.</p>
+    </section>
+
+    <section aria-labelledby="stack-title">
+      <h2 id="stack-title">Technology stack</h2>
+      <div class="grid-three">
+        <article class="card">
+          <h3>Frontend</h3>
+          <ul>
+            <li>Vue 3 Composition API</li>
+            <li>Vite development/build tooling</li>
+            <li>Vue Router for page navigation</li>
+            <li>Axios for HTTP requests</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Backend</h3>
+          <ul>
+            <li>Python 3.11+</li>
+            <li>FastAPI and Uvicorn</li>
+            <li>Pydantic models and response validation</li>
+            <li>uv for Python environment/dependency management</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Data and tests</h3>
+          <ul>
+            <li>JSON mock datasets</li>
+            <li>pytest and FastAPI TestClient</li>
+            <li>In-memory data processing</li>
+            <li>No external database or message broker</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="flow-title">
+      <h2 id="flow-title">Request and data flow</h2>
+      <div class="flow">
+        <div class="step"><strong>User action</strong><span>Opens a screen or changes a filter.</span></div>
+        <div class="step"><strong>Vue state</strong><span>View/composable requests the relevant data.</span></div>
+        <div class="step"><strong>API client</strong><span><code>client/src/api.js</code> sends an HTTP request with query parameters as needed.</span></div>
+        <div class="step"><strong>FastAPI</strong><span>Route filters in-memory records and returns validated JSON.</span></div>
+        <div class="step"><strong>Reactive UI</strong><span>Returned data updates refs/computed presentation.</span></div>
+      </div>
+      <p class="callout">Examples: inventory accepts warehouse/category filters; orders and dashboard summary additionally accept status/month. Demand and backlog list routes return their datasets without query filters.</p>
+    </section>
+
+    <section aria-labelledby="api-title">
+      <h2 id="api-title">API areas</h2>
+      <div class="endpoint-grid">
+        <article class="card">
+          <h3>Operations</h3>
+          <ul><li><code>GET /api/inventory</code></li><li><code>GET /api/orders</code></li><li><code>GET /api/dashboard/summary</code></li></ul>
+        </article>
+        <article class="card">
+          <h3>Planning and reports</h3>
+          <ul><li><code>GET /api/demand</code>, <code>/api/backlog</code></li><li><code>GET /api/reports/quarterly</code></li><li><code>GET /api/reports/monthly-trends</code></li></ul>
+        </article>
+        <article class="card">
+          <h3>Spending and actions</h3>
+          <ul><li><code>GET /api/spending/*</code></li><li><code>/api/tasks</code> task operations</li><li><code>/api/purchase-orders</code> create/lookups</li></ul>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="source-title">
+      <h2 id="source-title">Codebase map</h2>
+      <div class="links">
+        <a href="../client/src/main.js">Client routes and entry</a>
+        <a href="../client/src/api.js">Axios API client</a>
+        <a href="../client/src/views/">Page views</a>
+        <a href="../server/main.py">FastAPI routes and models</a>
+        <a href="../server/mock_data.py">JSON data loader</a>
+        <a href="../server/data/">Sample data</a>
+        <a href="../tests/backend/">Backend tests</a>
+        <a href="../README.md">Project README</a>
+      </div>
+    </section>
+    <footer>Architecture overview derived from the app routes, API client, backend implementation, and project configuration.</footer>
+  </main>
+</body>
+</html>

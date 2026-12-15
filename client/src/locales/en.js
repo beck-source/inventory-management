@@ -4,6 +4,7 @@ export default {
     overview: 'Overview',
     inventory: 'Inventory',
     orders: 'Orders',
+    restocking: 'Restocking',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
     companyName: 'Catalyst Components',
@@ -126,6 +127,57 @@ export default {
       status: 'Status',
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
+    },
+    submittedOrders: 'Submitted Restocking Orders',
+    noSubmittedOrders: 'No restocking orders have been placed yet.',
+    submittedLoadError: 'Failed to load submitted restocking orders',
+    leadTime: 'Lead Time',
+    submittedOrderCount: '{count} submitted orders',
+    submittedTable: {
+      orderNumber: 'Order Number',
+      status: 'Status',
+      orderDate: 'Order Date',
+      expectedDelivery: 'Expected Delivery',
+      leadTimeDays: 'Lead Time (Days)',
+      items: 'Items',
+      totalValue: 'Total Value'
+    },
+    submittedItem: '{name} × {quantity} @ {unitCost}'
+  },
+
+  // Forecast-based replenishment
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan replenishment using forecast demand uplift and available inventory costs.',
+    budgetTitle: 'Restocking Budget',
+    budgetDescription: 'Set a USD limit for the recommendations you want to place.',
+    budget: 'Maximum spend',
+    availableRecommendations: 'All recommendations',
+    selectionMode: 'Recommendation selection',
+    automatic: 'Automatic (best uplift within budget)',
+    manual: 'Select items manually',
+    automaticHint: 'Whole recommendations are prioritized by largest forecast demand uplift; items that do not fit are skipped.',
+    recommendations: 'Forecast Recommendations',
+    recommendationCount: '{count} recommendations selected',
+    selectedTotal: 'Selected order total',
+    noRecommendations: 'No forecast uplifts with available inventory costs were found.',
+    selectItem: 'Select {name}',
+    overBudget: 'Your selected recommendations exceed the budget. Adjust the budget or selection to continue.',
+    placeOrder: 'Place Order',
+    placingOrder: 'Placing Order…',
+    orderPlaced: 'Restocking order submitted successfully.',
+    loadError: 'Failed to load restocking recommendations',
+    submitError: 'Failed to place restocking order',
+    table: {
+      select: 'Select',
+      sku: 'SKU',
+      item: 'Item',
+      currentDemand: 'Current Demand',
+      forecastedDemand: 'Forecasted Demand',
+      uplift: 'Demand Uplift',
+      quantity: 'Order Quantity',
+      unitCost: 'Unit Cost (USD)',
+      estimatedCost: 'Estimated Cost (USD)'
     }
   },
 
@@ -201,6 +253,7 @@ export default {
   // Statuses
   status: {
     delivered: 'Delivered',
+    submitted: 'Submitted',
     shipped: 'Shipped',
     processing: 'Processing',
     backordered: 'Backordered',

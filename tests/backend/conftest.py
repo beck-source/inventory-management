@@ -61,3 +61,13 @@ def sample_order():
         "total_value": 87799.5,
         "actual_delivery": "2025-01-20T10:19:00"
     }
+
+
+@pytest.fixture
+def submitted_restock_orders():
+    """Keep process-local restocking orders isolated between API tests."""
+    from main import submitted_restock_orders as orders
+
+    orders.clear()
+    yield orders
+    orders.clear()
