@@ -1,0 +1,103 @@
+/*
+ * Design tokens for the SaaS UI redesign skill.
+ * Import once globally; reference these variables instead of raw values.
+ */
+:root {
+  /* Neutrals (slate) */
+  --color-bg: #f8fafc;          /* app background behind cards */
+  --color-surface: #ffffff;     /* cards, sidebar, modals */
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-text: #0f172a;
+  --color-text-muted: #64748b;
+  --color-text-subtle: #94a3b8;
+
+  /* Accent (indigo) */
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-accent-tint: #eef2ff; /* active nav item, selected rows */
+
+  /* Status */
+  --color-success: #16a34a;
+  --color-success-tint: #f0fdf4;
+  --color-info: #2563eb;
+  --color-info-tint: #eff6ff;
+  --color-warning: #ca8a04;
+  --color-warning-tint: #fefce8;
+  --color-danger: #dc2626;
+  --color-danger-tint: #fef2f2;
+
+  /* Soft borders paired with the status tints (cards/alerts that need a coloured edge) */
+  --color-accent-border: #c7d2fe;
+  --color-info-border: #bfdbfe;
+  --color-success-border: #bbf7d0;
+  --color-warning-border: #fde68a;
+  --color-danger-border: #fecaca;
+
+  /* Fifth chart series (Spending "operational"): violet sits next to indigo without
+     reusing a status colour, which would imply good/bad */
+  --color-chart-violet: #7c3aed;
+  --color-chart-violet-border: #ddd6fe;
+
+  /* Modal scrim, shared so every dialog dims the page identically */
+  --color-backdrop: rgba(15, 23, 42, 0.5);
+
+  /* Spacing: 4px base scale. Pick from this list only. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  /* Elevation: prefer borders; shadows stay subtle */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.16);
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 15px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --text-2xl: 30px;
+
+  /* Layout */
+  --sidebar-width: 240px;
+  --sidebar-width-collapsed: 64px;
+  --topbar-height: 56px;
+  --content-max-width: 1280px;
+
+  /* Layering: modal must outrank the sidebar and drawer backdrop */
+  --z-sidebar: 20;
+  --z-topbar: 30;
+  --z-drawer: 40;
+  --z-modal: 100;
+
+  --transition-fast: 120ms ease;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+/* Visible keyboard focus everywhere; removing outlines hurts accessibility */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
