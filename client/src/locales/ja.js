@@ -4,6 +4,7 @@ export default {
     overview: '概要',
     inventory: '在庫',
     orders: '注文',
+    restocking: '補充発注',
     finance: '財務',
     demandForecast: '需要予測',
     companyName: '触媒コンポーネンツ',
@@ -126,6 +127,57 @@ export default {
       status: 'ステータス',
       expectedDelivery: '予定配達日',
       actualDelivery: '実際の配達日'
+    },
+    submittedOrders: '提出済み補充発注',
+    noSubmittedOrders: '補充発注はまだありません。',
+    submittedLoadError: '提出済み補充発注の読み込みに失敗しました',
+    leadTime: 'リードタイム',
+    submittedOrderCount: '提出済み注文 {count} 件',
+    submittedTable: {
+      orderNumber: '注文番号',
+      status: 'ステータス',
+      orderDate: '注文日',
+      expectedDelivery: '納入予定日',
+      leadTimeDays: 'リードタイム（日）',
+      items: '品目',
+      totalValue: '合計金額'
+    },
+    submittedItem: '{name} × {quantity} @ {unitCost}'
+  },
+
+  // Forecast-based replenishment
+  restocking: {
+    title: '補充発注',
+    description: '需要予測の増加と在庫原価に基づいて補充を計画します。',
+    budgetTitle: '補充予算',
+    budgetDescription: '発注する推奨品目の米ドル予算を設定します。',
+    budget: '上限金額',
+    availableRecommendations: '推奨品目の合計',
+    selectionMode: '推奨品目の選択方法',
+    automatic: '自動（予算内で需要増加を優先）',
+    manual: '品目を手動で選択',
+    automaticHint: '需要増加数の大きい順に、予算内に収まる推奨品目全体を選びます。予算に収まらない品目は除外されます。',
+    recommendations: '需要予測に基づく推奨',
+    recommendationCount: '選択中の推奨品目 {count} 件',
+    selectedTotal: '選択した発注合計',
+    noRecommendations: '原価情報がある需要増加の推奨品目はありません。',
+    selectItem: '{name} を選択',
+    overBudget: '選択した推奨品目が予算を超えています。予算または選択内容を調整してください。',
+    placeOrder: '発注する',
+    placingOrder: '発注中…',
+    orderPlaced: '補充発注を送信しました。',
+    loadError: '補充推奨の読み込みに失敗しました',
+    submitError: '補充発注に失敗しました',
+    table: {
+      select: '選択',
+      sku: 'SKU',
+      item: '品目',
+      currentDemand: '現在の需要',
+      forecastedDemand: '予測需要',
+      uplift: '需要増加',
+      quantity: '発注数量',
+      unitCost: '単価（米ドル）',
+      estimatedCost: '概算原価（米ドル）'
     }
   },
 
@@ -201,6 +253,7 @@ export default {
   // Statuses
   status: {
     delivered: '配達済み',
+    submitted: '提出済み',
     shipped: '出荷済み',
     processing: '処理中',
     backordered: 'バックオーダー',
