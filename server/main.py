@@ -2,8 +2,8 @@ import threading
 from datetime import date, timedelta
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from typing import List, Optional
-from pydantic import BaseModel
+from typing import List, Literal, Optional
+from pydantic import BaseModel, Field, field_validator
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -402,6 +402,81 @@ def create_restocking_order(payload: CreateRestockingOrderRequest):
 def get_restocking_orders():
     """List submitted restocking orders, newest first"""
     return list(reversed(restocking_orders))
+
+# Tasks created through the API live only in memory, so they reset on restart.
+# The client merges them with its built-in mock tasks, which use integer ids,
+# so API ids are strings to keep the two sets from colliding.
+tasks: list = []
+# Counter for task ids. Only read or written while holding tasks_lock.
+task_sequence = 0
+tasks_lock = threading.Lock()
+
+class TaskCreateRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    priority: Literal['high', 'medium', 'low']
+    dueDate: date
+
+    @field_validator('title')
+    @classmethod
+    def title_not_blank(cls, value: str) -> str:
+        # The client trims the title, but the API must not rely on that
+        value = value.strip()
+        if not value:
+            raise ValueError('title must not be blank')
+        return value
+
+class Task(BaseModel):
+    id: str
+    title: str
+    priority: str
+    dueDate: str
+    status: str
+
+def find_task_index(task_id: str) -> Optional[int]:
+    """Return the list index of a task, or None. Call while holding tasks_lock."""
+    return next((i for i, t in enumerate(tasks) if t["id"] == task_id), None)
+
+@app.get("/api/tasks", response_model=List[Task])
+def get_tasks():
+    """List API-created tasks, newest first"""
+    return list(reversed(tasks))
+
+@app.post("/api/tasks", response_model=Task, status_code=201)
+def create_task(payload: TaskCreateRequest):
+    """Create a task. New tasks start as pending."""
+    global task_sequence
+    with tasks_lock:
+        task_sequence += 1
+        task = {
+            "id": f"T-{task_sequence:04d}",
+            "title": payload.title,
+            "priority": payload.priority,
+            "dueDate": payload.dueDate.isoformat(),
+            "status": "pending",
+        }
+        tasks.append(task)
+    return task
+
+@app.patch("/api/tasks/{task_id}", response_model=Task)
+def toggle_task(task_id: str):
+    """Flip a task between pending and completed"""
+    with tasks_lock:
+        index = find_task_index(task_id)
+        if index is None:
+            raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
+        task = tasks[index]
+        task["status"] = "completed" if task["status"] == "pending" else "pending"
+    return task
+
+@app.delete("/api/tasks/{task_id}")
+def delete_task(task_id: str):
+    """Delete an API-created task"""
+    with tasks_lock:
+        index = find_task_index(task_id)
+        if index is None:
+            raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
+        del tasks[index]
+    return {"id": task_id, "deleted": True}
 
 if __name__ == "__main__":
     import uvicorn
