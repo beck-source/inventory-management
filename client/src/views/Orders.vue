@@ -74,6 +74,54 @@
           </table>
         </div>
       </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">{{ t('orders.submittedOrders.title') }} ({{ restockingOrders.length }})</h3>
+        </div>
+        <p class="card-description">{{ t('orders.submittedOrders.description') }}</p>
+
+        <div v-if="restockingLoading" class="loading">{{ t('common.loading') }}</div>
+        <div v-else-if="restockingError" class="error">
+          {{ t('orders.submittedOrders.loadError', { message: restockingError }) }}
+        </div>
+        <div v-else-if="restockingOrders.length === 0" class="empty-state">
+          {{ t('orders.submittedOrders.empty') }}
+        </div>
+        <div v-else class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ t('orders.table.orderNumber') }}</th>
+                <th>{{ t('orders.submittedOrders.items') }}</th>
+                <th>{{ t('orders.submittedOrders.submitted') }}</th>
+                <th>{{ t('orders.submittedOrders.leadTime') }}</th>
+                <th>{{ t('orders.table.expectedDelivery') }}</th>
+                <th>{{ t('orders.submittedOrders.total') }}</th>
+                <th>{{ t('orders.submittedOrders.status') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="order in restockingOrders" :key="order.id">
+                <td><strong>{{ order.order_number }}</strong></td>
+                <td>
+                  <div class="item-name">{{ t('orders.itemsCount', { count: order.items.length }) }}</div>
+                  <div v-for="item in order.items" :key="item.sku" class="item-meta">
+                    {{ translateProductName(item.name) }} &times; {{ item.quantity }}
+                  </div>
+                </td>
+                <td>{{ formatDate(order.submitted_date) }}</td>
+                <td>{{ t('orders.submittedOrders.leadTimeDays', { count: order.lead_time_days }) }}</td>
+                <td>{{ formatDate(order.expected_delivery) }}</td>
+                <td><strong>{{ formatMoney(order.total_cost) }}</strong></td>
+                <td>
+                  <span class="badge info">{{ t('orders.submittedOrders.statusSubmitted') }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -83,6 +131,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrencyWithDecimals } from '../utils/currency'
 
 export default {
   name: 'Orders',
@@ -92,9 +141,15 @@ export default {
     const currencySymbol = computed(() => {
       return currentCurrency.value === 'JPY' ? '¥' : '$'
     })
+    // Submitted order totals use the same conversion as the Restocking tab
+    // (USD -> JPY at the utility's rate), so the two tabs show matching amounts
+    const formatMoney = (amount) => formatCurrencyWithDecimals(amount, currentCurrency.value, 2)
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    const restockingOrders = ref([])
+    const restockingLoading = ref(true)
+    const restockingError = ref(null)
 
     // Use shared filters
     const {
@@ -124,6 +179,18 @@ export default {
       }
     }
 
+    // Loaded separately from the orders above: the global filters do not apply to
+    // restocking orders, and a failure here must not hide the main order table
+    const loadRestockingOrders = async () => {
+      try {
+        restockingOrders.value = await api.getRestockingOrders()
+      } catch (err) {
+        restockingError.value = err.message
+      } finally {
+        restockingLoading.value = false
+      }
+    }
+
     // Watch for filter changes and reload data
     watch([selectedPeriod, selectedLocation, selectedCategory, selectedStatus], () => {
       loadOrders()
@@ -146,24 +213,34 @@ export default {
     const formatDate = (dateString) => {
       const { currentLocale } = useI18n()
       const locale = currentLocale.value === 'ja' ? 'ja-JP' : 'en-US'
-      return new Date(dateString).toLocaleDateString(locale, {
+      // A date-only string is parsed as UTC, which shows the previous day west of UTC
+      const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(dateString)
+      const date = new Date(isDateOnly ? `${dateString}T00:00:00` : dateString)
+      return date.toLocaleDateString(locale, {
         year: 'numeric',
         month: 'short',
         day: 'numeric'
       })
     }
 
-    onMounted(loadOrders)
+    onMounted(() => {
+      loadOrders()
+      loadRestockingOrders()
+    })
 
     return {
       t,
       loading,
       error,
       orders,
+      restockingOrders,
+      restockingLoading,
+      restockingError,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
       currencySymbol,
+      formatMoney,
       translateProductName,
       translateCustomerName
     }
@@ -275,5 +352,18 @@ export default {
 .item-meta {
   font-size: 0.813rem;
   color: #64748b;
+}
+
+.card-description {
+  margin-bottom: 0.875rem;
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: #64748b;
+  font-size: 0.938rem;
 }
 </style>

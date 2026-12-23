@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -126,10 +127,48 @@ export default {
       status: 'Status',
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
+    },
+    submittedOrders: {
+      title: 'Submitted Orders',
+      description: 'Restocking orders placed from the Restocking tab',
+      empty: 'No restocking orders submitted yet.',
+      submitted: 'Submitted',
+      leadTime: 'Lead Time',
+      leadTimeDays: '{count} days',
+      items: 'Items',
+      total: 'Total',
+      status: 'Status',
+      statusSubmitted: 'Submitted',
+      loadError: 'Failed to load submitted orders: {message}'
     }
   },
 
   // Finance/Spending
+  restocking: {
+    title: 'Restocking',
+    description: 'Recommended restock orders from the demand forecast, within your budget',
+    budget: 'Available budget',
+    budgetUsed: 'Budget used',
+    budgetRemaining: 'Remaining',
+    recommended: 'Recommended items',
+    unitsHint: 'Units = forecasted demand minus current demand. Items with falling demand are excluded.',
+    noRecommendations: 'No items fit this budget.',
+    table: {
+      sku: 'SKU',
+      item: 'Item',
+      trend: 'Trend',
+      units: 'Units',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total'
+    },
+    placeOrder: 'Place Order',
+    submitting: 'Submitting...',
+    orderPlaced: 'Order {orderNumber} submitted. Expected delivery: {date}.',
+    viewOrders: 'View in Orders',
+    submitError: 'Failed to submit order: {message}',
+    loadError: 'Failed to load forecast: {message}'
+  },
+
   finance: {
     title: 'Finance Dashboard',
     description: 'Track revenue, costs, and financial performance',

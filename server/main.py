@@ -1,3 +1,5 @@
+import threading
+from datetime import date, timedelta
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
@@ -5,6 +7,19 @@ from pydantic import BaseModel
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
+
+# Restocking orders live only in memory, so they reset when the server restarts.
+restocking_orders: list = []
+# Serialises ID assignment and append, since sync endpoints run in a thread pool
+restocking_lock = threading.Lock()
+
+# Upper bound per line. Without it, a huge integer makes line_total overflow to
+# infinity, and the stored order then cannot be serialised.
+MAX_RESTOCK_QUANTITY = 1_000_000
+
+# Fixed lead time for every restocking order. There is no per-supplier lead
+# time in the data, so this is an estimate used to compute expected delivery.
+RESTOCK_LEAD_TIME_DAYS = 14
 
 # Quarter mapping for date filtering
 QUARTER_MAP = {
@@ -89,6 +104,7 @@ class DemandForecast(BaseModel):
     forecasted_demand: int
     trend: str
     period: str
+    unit_cost: float
 
 class BacklogItem(BaseModel):
     id: str
@@ -119,6 +135,30 @@ class CreatePurchaseOrderRequest(BaseModel):
     unit_cost: float
     expected_delivery_date: str
     notes: Optional[str] = None
+
+class RestockingLineRequest(BaseModel):
+    sku: str
+    quantity: int
+
+class CreateRestockingOrderRequest(BaseModel):
+    items: List[RestockingLineRequest]
+
+class RestockingOrderItem(BaseModel):
+    sku: str
+    name: str
+    quantity: int
+    unit_cost: float
+    line_total: float
+
+class RestockingOrder(BaseModel):
+    id: str
+    order_number: str
+    items: List[RestockingOrderItem]
+    total_cost: float
+    status: str
+    submitted_date: str
+    lead_time_days: int
+    expected_delivery: str
 
 # API endpoints
 @app.get("/")
@@ -303,6 +343,65 @@ def get_monthly_trends():
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
     return result
+
+@app.post("/api/restocking-orders", response_model=RestockingOrder, status_code=201)
+def create_restocking_order(payload: CreateRestockingOrderRequest):
+    """Submit a restocking order. Unit prices come from the forecast data, never from the client."""
+    if not payload.items:
+        raise HTTPException(status_code=400, detail="Order must contain at least one item")
+
+    forecast_by_sku = {f["item_sku"]: f for f in demand_forecasts}
+    seen_skus = set()
+    lines = []
+    for line in payload.items:
+        # Each SKU may appear only once; a repeated SKU would double-count its cost
+        if line.sku in seen_skus:
+            raise HTTPException(status_code=400, detail=f"Duplicate SKU in order: {line.sku}")
+        seen_skus.add(line.sku)
+
+        if line.quantity <= 0:
+            raise HTTPException(status_code=400, detail=f"Quantity must be positive for {line.sku}")
+        if line.quantity > MAX_RESTOCK_QUANTITY:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Quantity for {line.sku} exceeds the maximum of {MAX_RESTOCK_QUANTITY}",
+            )
+
+        forecast = forecast_by_sku.get(line.sku)
+        if forecast is None:
+            raise HTTPException(status_code=400, detail=f"Unknown SKU: {line.sku}")
+
+        unit_cost = forecast["unit_cost"]
+        lines.append({
+            "sku": line.sku,
+            "name": forecast["item_name"],
+            "quantity": line.quantity,
+            "unit_cost": unit_cost,
+            "line_total": round(line.quantity * unit_cost, 2),
+        })
+
+    submitted = date.today()
+    with restocking_lock:
+        # Numbering derives from list length; the lock keeps concurrent submissions
+        # from reading the same length and receiving the same order number
+        sequence = len(restocking_orders) + 1
+        order = {
+            "id": str(sequence),
+            "order_number": f"RST-{sequence:04d}",
+            "items": lines,
+            "total_cost": round(sum(l["line_total"] for l in lines), 2),
+            "status": "Submitted",
+            "submitted_date": submitted.isoformat(),
+            "lead_time_days": RESTOCK_LEAD_TIME_DAYS,
+            "expected_delivery": (submitted + timedelta(days=RESTOCK_LEAD_TIME_DAYS)).isoformat(),
+        }
+        restocking_orders.append(order)
+    return order
+
+@app.get("/api/restocking-orders", response_model=List[RestockingOrder])
+def get_restocking_orders():
+    """List submitted restocking orders, newest first"""
+    return list(reversed(restocking_orders))
 
 if __name__ == "__main__":
     import uvicorn

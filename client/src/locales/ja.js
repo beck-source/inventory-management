@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -126,10 +127,48 @@ export default {
       status: 'ステータス',
       expectedDelivery: '予定配達日',
       actualDelivery: '実際の配達日'
+    },
+    submittedOrders: {
+      title: '送信済み注文',
+      description: '補充発注タブから送信された注文',
+      empty: '送信済みの補充発注はまだありません。',
+      submitted: '送信日',
+      leadTime: 'リードタイム',
+      leadTimeDays: '{count}日',
+      items: '品目',
+      total: '合計',
+      status: 'ステータス',
+      statusSubmitted: '送信済み',
+      loadError: '送信済み注文の読み込みに失敗しました: {message}'
     }
   },
 
   // Finance/Spending
+  restocking: {
+    title: '補充発注',
+    description: '需要予測に基づく補充発注の推奨を、予算内で確認',
+    budget: '利用可能予算',
+    budgetUsed: '使用予算',
+    budgetRemaining: '残額',
+    recommended: '推奨品目',
+    unitsHint: '数量 = 予測需要 − 現在の需要。需要が減少している品目は除外しています。',
+    noRecommendations: 'この予算内に収まる品目はありません。',
+    table: {
+      sku: 'SKU',
+      item: '品目',
+      trend: '傾向',
+      units: '数量',
+      unitCost: '単価',
+      lineTotal: '小計'
+    },
+    placeOrder: '発注する',
+    submitting: '送信中...',
+    orderPlaced: '注文 {orderNumber} を送信しました。予定配達日: {date}。',
+    viewOrders: '注文一覧で確認',
+    submitError: '注文の送信に失敗しました: {message}',
+    loadError: '需要予測の読み込みに失敗しました: {message}'
+  },
+
   finance: {
     title: '財務ダッシュボード',
     description: '収益、コスト、財務パフォーマンスの追跡',
