@@ -1,9 +1,6 @@
 <template>
   <div class="restocking">
-    <div class="page-header">
-      <h2>{{ t('restocking.title') }}</h2>
-      <p>{{ t('restocking.description') }}</p>
-    </div>
+    <PageHeader :title="t('restocking.title')" :description="t('restocking.description')" />
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="loadError" class="error">{{ t('restocking.loadError', { message: loadError }) }}</div>
@@ -87,6 +84,7 @@
 </template>
 
 <script>
+import PageHeader from '../components/PageHeader.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import { api } from '../api'
 import { useI18n } from '../composables/useI18n'
@@ -96,6 +94,9 @@ const BUDGET_STEP = 50
 
 export default {
   name: 'Restocking',
+  components: {
+    PageHeader
+  },
   setup() {
     const { t, currentLocale, currentCurrency, translateProductName } = useI18n()
 
@@ -237,12 +238,14 @@ export default {
 <style scoped>
 .budget-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1.25rem;
+  gap: var(--space-4);
 }
 
 .budget-slider {
   flex: 1;
+  min-width: 160px;
   accent-color: #2563eb;
   cursor: pointer;
 }
@@ -257,8 +260,9 @@ export default {
 
 .budget-summary {
   display: flex;
-  gap: 2rem;
-  margin-top: 0.875rem;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin-top: var(--space-3);
   color: #64748b;
   font-size: 0.875rem;
 }
@@ -268,7 +272,7 @@ export default {
 }
 
 .place-order-button {
-  padding: 0.625rem 1.25rem;
+  padding: var(--space-3) var(--space-4);
   background: #2563eb;
   color: white;
   border: none;
@@ -291,13 +295,13 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-4);
   background: #d1fae5;
   border: 1px solid #a7f3d0;
   color: #065f46;
-  padding: 1rem;
+  padding: var(--space-4);
   border-radius: 8px;
-  margin-bottom: 1.25rem;
+  margin-bottom: var(--space-4);
   font-size: 0.938rem;
 }
 
@@ -308,13 +312,13 @@ export default {
 
 .empty-state {
   text-align: center;
-  padding: 2rem;
+  padding: var(--space-6);
   color: #64748b;
   font-size: 0.938rem;
 }
 
 .units-hint {
-  margin-top: 0.875rem;
+  margin-top: var(--space-3);
   color: #64748b;
   font-size: 0.813rem;
 }

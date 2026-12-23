@@ -1,9 +1,6 @@
 <template>
   <div class="orders">
-    <div class="page-header">
-      <h2>{{ t('orders.title') }}</h2>
-      <p>{{ t('orders.description') }}</p>
-    </div>
+    <PageHeader :title="t('orders.title')" :description="t('orders.description')" />
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
@@ -127,6 +124,7 @@
 </template>
 
 <script>
+import PageHeader from '../components/PageHeader.vue'
 import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
@@ -135,6 +133,9 @@ import { formatCurrencyWithDecimals } from '../utils/currency'
 
 export default {
   name: 'Orders',
+  components: {
+    PageHeader
+  },
   setup() {
     const { t, currentCurrency, translateProductName, translateCustomerName } = useI18n()
 
@@ -253,6 +254,8 @@ export default {
 .orders-table {
   table-layout: fixed;
   width: 100%;
+  /* Fixed columns would crush each other on narrow screens; scroll instead */
+  min-width: 960px;
 }
 
 /* Column widths */
@@ -301,7 +304,7 @@ export default {
 .items-summary::before {
   content: '▶';
   display: inline-block;
-  margin-right: 0.375rem;
+  margin-right: var(--space-2);
   font-size: 0.75rem;
   transition: transform 0.2s;
 }
@@ -320,12 +323,12 @@ export default {
   position: absolute;
   top: 100%;
   left: 0;
-  margin-top: 0.5rem;
+  margin-top: var(--space-2);
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  padding: 0.75rem;
+  padding: var(--space-3);
   z-index: 10;
   min-width: 300px;
   max-width: 400px;
@@ -334,8 +337,8 @@ export default {
 .item-entry {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.5rem;
+  gap: var(--space-1);
+  padding: var(--space-2);
   border-bottom: 1px solid #f1f5f9;
 }
 
@@ -355,14 +358,14 @@ export default {
 }
 
 .card-description {
-  margin-bottom: 0.875rem;
+  margin-bottom: var(--space-3);
   color: #64748b;
   font-size: 0.875rem;
 }
 
 .empty-state {
   text-align: center;
-  padding: 2rem;
+  padding: var(--space-6);
   color: #64748b;
   font-size: 0.938rem;
 }

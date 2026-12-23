@@ -7,6 +7,17 @@ export default {
     finance: '財務',
     demandForecast: '需要予測',
     restocking: '補充発注',
+    reports: 'レポート',
+    mainNavigation: 'メインナビゲーション',
+    openMenu: 'メニューを開く',
+    closeMenu: 'メニューを閉じる',
+    collapseSidebar: 'サイドバーを折りたたむ',
+    expandSidebar: 'サイドバーを展開',
+    groups: {
+      operations: 'オペレーション',
+      planning: '計画',
+      finance: '財務'
+    },
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -14,6 +25,7 @@ export default {
   // Dashboard
   dashboard: {
     title: '概要',
+    description: '主要業績指標と在庫状況の概要',
     kpi: {
       title: '主要業績評価指標',
       inventoryTurnover: '在庫回転率',

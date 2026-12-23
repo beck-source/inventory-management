@@ -108,7 +108,7 @@ const formatDate = (dateString) => {
   align-items: center;
   justify-content: center;
   z-index: 2000;
-  padding: 1rem;
+  padding: var(--space-4);
 }
 
 .modal-container {
@@ -127,7 +127,7 @@ const formatDate = (dateString) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.5rem;
+  padding: var(--space-5);
   border-bottom: 1px solid #e2e8f0;
 }
 
@@ -143,7 +143,7 @@ const formatDate = (dateString) => {
   border: none;
   color: #64748b;
   cursor: pointer;
-  padding: 0.5rem;
+  padding: var(--space-2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -159,21 +159,21 @@ const formatDate = (dateString) => {
 .modal-body {
   flex: 1;
   overflow-y: auto;
-  padding: 2rem;
+  padding: var(--space-6);
 }
 
 .profile-section {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: var(--space-6);
 }
 
 .avatar-section {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-  padding-bottom: 1.5rem;
+  gap: var(--space-3);
+  padding-bottom: var(--space-5);
   border-bottom: 1px solid #e2e8f0;
 }
 
@@ -208,13 +208,13 @@ const formatDate = (dateString) => {
 .info-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1.5rem;
+  gap: var(--space-5);
 }
 
 .info-item {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .info-label {
@@ -232,15 +232,15 @@ const formatDate = (dateString) => {
 }
 
 .modal-footer {
-  padding: 1.5rem;
+  padding: var(--space-5);
   border-top: 1px solid #e2e8f0;
   display: flex;
   justify-content: flex-end;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .btn-secondary {
-  padding: 0.625rem 1.25rem;
+  padding: var(--space-3) var(--space-4);
   background: #f1f5f9;
   border: 1px solid #e2e8f0;
   border-radius: 8px;

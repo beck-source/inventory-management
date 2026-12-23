@@ -186,7 +186,7 @@ const getSummaryCardClass = () => {
   align-items: center;
   justify-content: center;
   z-index: 2000;
-  padding: 1rem;
+  padding: var(--space-4);
 }
 
 .modal-container {
@@ -205,7 +205,7 @@ const getSummaryCardClass = () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.5rem;
+  padding: var(--space-5);
   border-bottom: 1px solid #e2e8f0;
 }
 
@@ -221,7 +221,7 @@ const getSummaryCardClass = () => {
   border: none;
   color: #64748b;
   cursor: pointer;
-  padding: 0.5rem;
+  padding: var(--space-2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -237,16 +237,16 @@ const getSummaryCardClass = () => {
 .modal-body {
   flex: 1;
   overflow-y: auto;
-  padding: 2rem;
+  padding: var(--space-6);
 }
 
 .item-header {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  padding-bottom: 1.5rem;
+  gap: var(--space-4);
+  padding-bottom: var(--space-5);
   border-bottom: 1px solid #e2e8f0;
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-5);
 }
 
 .item-icon {
@@ -281,7 +281,7 @@ const getSummaryCardClass = () => {
   font-size: 1.5rem;
   font-weight: 700;
   color: #0f172a;
-  margin: 0 0 0.5rem 0;
+  margin: 0 0 var(--space-2) 0;
 }
 
 .item-sku {
@@ -291,7 +291,7 @@ const getSummaryCardClass = () => {
 }
 
 .stock-badge {
-  padding: 0.5rem 1rem;
+  padding: var(--space-2) var(--space-4);
   border-radius: 6px;
   font-size: 0.875rem;
   font-weight: 600;
@@ -318,12 +318,12 @@ const getSummaryCardClass = () => {
 .stock-summary {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
-  margin-bottom: 2rem;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
 }
 
 .summary-card {
-  padding: 1.25rem;
+  padding: var(--space-4);
   border-radius: 10px;
   border: 2px solid;
 }
@@ -354,7 +354,7 @@ const getSummaryCardClass = () => {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: #64748b;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-2);
 }
 
 .summary-value {
@@ -366,19 +366,19 @@ const getSummaryCardClass = () => {
 .summary-subtitle {
   font-size: 0.75rem;
   color: #64748b;
-  margin-top: 0.25rem;
+  margin-top: var(--space-1);
 }
 
 .info-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1.5rem;
+  gap: var(--space-5);
 }
 
 .info-item {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .info-label {
@@ -402,15 +402,15 @@ const getSummaryCardClass = () => {
 }
 
 .modal-footer {
-  padding: 1.5rem;
+  padding: var(--space-5);
   border-top: 1px solid #e2e8f0;
   display: flex;
   justify-content: flex-end;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .btn-secondary {
-  padding: 0.625rem 1.25rem;
+  padding: var(--space-3) var(--space-4);
   background: #f1f5f9;
   border: 1px solid #e2e8f0;
   border-radius: 8px;

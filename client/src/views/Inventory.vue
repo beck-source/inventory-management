@@ -1,9 +1,6 @@
 <template>
   <div class="inventory">
-    <div class="page-header">
-      <h2>{{ t('inventory.title') }}</h2>
-      <p>{{ t('inventory.description') }}</p>
-    </div>
+    <PageHeader :title="t('inventory.title')" :description="t('inventory.description')" />
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
@@ -84,6 +81,7 @@
 </template>
 
 <script>
+import PageHeader from '../components/PageHeader.vue'
 import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
@@ -93,6 +91,7 @@ import InventoryDetailModal from '../components/InventoryDetailModal.vue'
 export default {
   name: 'Inventory',
   components: {
+    PageHeader,
     InventoryDetailModal
   },
   setup() {
@@ -225,35 +224,6 @@ export default {
 </script>
 
 <style scoped>
-.page-header {
-  margin-bottom: 1.5rem;
-}
-
-.page-header h2 {
-  margin-bottom: 0.25rem;
-}
-
-.page-header p {
-  color: #64748b;
-  font-size: 0.875rem;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.card-title {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #0f172a;
-  margin: 0;
-}
-
 .search-box {
   position: relative;
   display: flex;
@@ -272,7 +242,7 @@ export default {
 
 .search-input {
   width: 100%;
-  padding: 0.5rem 2.5rem 0.5rem 2.5rem;
+  padding: var(--space-2) calc(var(--space-6) + var(--space-2)) var(--space-2) calc(var(--space-6) + var(--space-2));
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   font-size: 0.875rem;
@@ -298,7 +268,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.25rem;
+  padding: var(--space-1);
   background: transparent;
   border: none;
   border-radius: 4px;
@@ -315,17 +285,6 @@ export default {
 .clear-search svg {
   width: 18px;
   height: 18px;
-}
-
-.loading,
-.error {
-  padding: 2rem;
-  text-align: center;
-  color: #64748b;
-}
-
-.error {
-  color: #ef4444;
 }
 
 .clickable-row {

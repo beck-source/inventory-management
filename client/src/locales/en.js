@@ -7,6 +7,17 @@ export default {
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
     restocking: 'Restocking',
+    reports: 'Reports',
+    mainNavigation: 'Main navigation',
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
+    collapseSidebar: 'Collapse sidebar',
+    expandSidebar: 'Expand sidebar',
+    groups: {
+      operations: 'Operations',
+      planning: 'Planning',
+      finance: 'Finance'
+    },
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -14,6 +25,7 @@ export default {
   // Dashboard
   dashboard: {
     title: 'Overview',
+    description: 'Key performance indicators and inventory health at a glance',
     kpi: {
       title: 'Key Performance Indicators',
       inventoryTurnover: 'Inventory Turnover Rate',
